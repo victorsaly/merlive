@@ -933,12 +933,13 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     };
     reorder();
     // A line that still crosses another beside a turn tries going down the gap beside the box it goes to, and
-    // into its side, so that it crosses in the gap. Kept only when that costs less.
+    // into its side, so that it crosses in the gap. Kept only when that costs less. Not into a bar, which is met
+    // on its broad face: the other line of the two goes that way instead.
     // Two lines on one path cost less than a crossing, but break a rule a crossing does not: none may be added.
     const shared = () => routes.reduce((sum, a, i) => sum + routes.slice(i + 1).reduce((n, b) => n + meet(a.points, b.points).overlaps, 0), 0);
     for (const r of routes.filter((x) => x.shape === 'VHV')) {
       const toward = Math.sign(r.s.x - r.t.x);
-      if (!toward || !routes.some((o) => o !== r && beside(r, o))) continue;
+      if (!toward || bars.has(r.e.to) || !routes.some((o) => o !== r && beside(r, o))) continue;
       const before = cost(), along = shared(), was = { shape: r.shape, tSide: r.tSide, cx: r.cx };
       // The middle of the gap between the box and the one beside it on the side the line comes from.
       const next = all.filter((n) => n !== r.t && n.rank === r.t.rank && Math.sign(n.x - r.t.x) === toward).sort((a, b) => Math.abs(a.x - r.t.x) - Math.abs(b.x - r.t.x))[0];

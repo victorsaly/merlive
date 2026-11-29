@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { parse } from '../skills/merlive/scripts/parse.mjs';
 import { crossingsOf, hitsBox, layout, measure, meet, wrap } from '../skills/merlive/scripts/layout.mjs';
 import { builtIn } from '../skills/merlive/scripts/design.mjs';
+import { form } from '../skills/merlive/scripts/shapes.mjs';
 import { score } from '../skills/merlive/scripts/score.mjs';
 
 const draw = (/** @type {string} */ src) => {
@@ -215,6 +216,22 @@ describe('layout: two boxes that each lead to the same two', () => {
         const onTop = Math.abs(Math.abs(end.y - to.y) - to.h / 2) < 1;
         const [off, half] = onTop ? [Math.abs(end.x - to.x), to.w / 2] : [Math.abs(end.y - to.y), to.h / 2];
         assert.ok(off < half - 8, `${e.id} enters ${off} from the middle of a side ${2 * half} long`);
+      }
+    }
+  });
+
+  // A bar is met on its broad face, as Mermaid draws it: the gap beside it is not a way in, since its end is too
+  // narrow for a line to meet. The other line of the two goes that way instead.
+  it('meets a fork on its broad face when the crossing moves into the gap, and still crosses clear of turns', () => {
+    for (const dir of ['TD', 'LR']) {
+      for (const bar of ['C', 'D']) {
+        const src = `flowchart ${dir}\nA & B --> C & D\n${bar}@{ shape: fork }`, model = parse(src), lay = layout(model), b = lay.nodes[bar];
+        for (const e of Object.values(lay.edges).filter((x) => x.id.endsWith(`-${bar}`))) {
+          const end = e.points[e.points.length - 1], upright = lay.direction === 'LR';
+          const [across, along] = upright ? [end.x - b.x, end.y - b.y] : [end.y - b.y, end.x - b.x];
+          assert.ok(Math.abs(across) <= form.bar / 2 + 0.5 && Math.abs(along) < (upright ? b.h : b.w) / 2, `${dir}, ${bar} a fork: ${e.id} meets it ${Math.abs(along)}px along from its middle, at its end`);
+        }
+        assert.deepEqual(score(model, lay, builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), [], `${dir}, ${bar} a fork`);
       }
     }
   });

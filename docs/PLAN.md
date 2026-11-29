@@ -225,6 +225,9 @@ taste are under "Waiting on Victor".
   6 in placement, less than a crossing, so none is added to move another. One corpus picture changed
   (`link-and-both`); left to right, the line that stepped aside had entered Bill at its corner, and no longer does.
   Three to three is still refused: it now finds ten crossings, which it is allowed, but one beside a turn.
+- from review: the gap route went into a fork's or a join's bar at its end, which only its broad face may be met
+  on. A bar is not a way in for it now; the other line of the two takes the gap, and with both ends bars the
+  lines already cross clear, a bar being thin.
 
 ## Waiting on Victor
 
