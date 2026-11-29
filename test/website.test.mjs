@@ -147,7 +147,10 @@ describe('the site, built', () => {
 
   it('has every sample of the corpus in the library once, with its source and each drawing there is', () => {
     const shelves = pages.filter((f) => f.startsWith('library/'));
-    assert.equal(rows.length, JSON.parse(read('corpus/mermaid/index.json')).samples ? rows.length : 0);
+    // The corpus's own list says what there is: a sample the builder dropped, or took twice, shows here.
+    const index = JSON.parse(read('corpus/index.json'));
+    assert.deepEqual(rows.map((r) => r.sample.file).sort(), lists.flatMap((l) => index[l].map((/** @type {{file:string}} */ s) => s.file)).sort());
+    assert.equal(new Set(rows.map((r) => r.sample.file.split('/')[1])).size, rows.length, 'no two samples share a name, so each has an address of its own');
     for (const r of rows) {
       const name = r.sample.file.split('/')[1].replace('.mmd', ''), list = r.sample.file.split('/')[0];
       const cards = shelves.filter((f) => files[f].includes(`<article class="card" id="${name}"`));
@@ -192,6 +195,12 @@ describe('the site, built', () => {
       assert.deepEqual(elsewhere, name === 'try.mjs' ? ['https://cdn.jsdelivr.net/npm/mermaid@${root.dataset.mermaid}/dist/mermaid.esm.min.mjs'] : [], name);
     }
     assert.match(web.mermaid, /^\d+\.\d+\.\d+$/);
+    // Try it is held to asking for Mermaid's script and nothing else: no picture a pasted diagram names is fetched.
+    const asks = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(files['try.html'])?.[1] ?? '';
+    assert.ok(asks.includes("img-src 'self' data: blob:;"), asks);
+    for (const [, to] of asks.matchAll(/(https?:\/\/[^\s;]+)/g)) assert.equal(to, 'https://cdn.jsdelivr.net');
+    assert.doesNotMatch(files['docs.html'], /Content-Security-Policy/);
+    assert.match(files['docs.html'], /narrow\.addEventListener\('change', fold\)/);
     assert.ok(files['try.html'].includes(`data-mermaid="${web.mermaid}"`));
   });
 

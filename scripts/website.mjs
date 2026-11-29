@@ -33,6 +33,12 @@ export const web = {
   // The release of Mermaid the Try it page draws the other side with: one exact release, so two readers see the
   // same drawing, and the newest there was when this was written, so Mermaid is shown at its best.
   mermaid: '12.4.0',
+  // What Try it may ask another site for: Mermaid's own script and its parts, and nothing else. A block of
+  // Mermaid can name a picture anywhere (`A@{ img: "https://…" }`), and Mermaid fetches it before it makes its
+  // drawing safe; this stops the request itself, so "sent nowhere" stays true of whatever is pasted or shared.
+  // Scripts and styles written in a page are let through, because the live page Merlive writes is one file
+  // with its own inside it, and it is shown here as it is.
+  asks: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self' about:; media-src 'none'; object-src 'none'",
   port: 4173, // where --serve listens: not a port a project's own site is likely to be on
   described: 200, // the most characters a page says of itself to a search engine, which shows about this many
   found: 30, // results the library's search lists: a screenful, and a hint to add a word past it
@@ -269,10 +275,11 @@ const installLine = `<div class="install" data-install role="group" aria-label="
 
 /**
  * One page of the site, whole: the frame every page shares round what this one says.
- * @param {{path:string,title:string,description:string,body:string,at?:string,scripts?:string[],index?:boolean}} p
- *   path: its address, without the first slash; at: which of the three places it is in; scripts: what it runs
+ * @param {{path:string,title:string,description:string,body:string,at?:string,scripts?:string[],index?:boolean,asks?:string}} p
+ *   path: its address, without the first slash; at: which of the three places it is in; scripts: what it runs;
+ *   asks: what the page may ask other sites for, as a Content-Security-Policy, when it must be held to one
  */
-export function shell({ path, title, description, body, at = '', scripts = [], index = true }) {
+export function shell({ path, title, description, body, at = '', scripts = [], index = true, asks = '' }) {
   const address = `${web.origin}/${path}`.replace(/\/$/, '') || web.origin;
   const place = (/** @type {string} */ to, /** @type {string} */ said) => `<li><a href="/${to}"${at === to ? ' aria-current="true"' : ''}>${said}</a></li>`;
   return `<!doctype html>
@@ -280,7 +287,7 @@ export function shell({ path, title, description, body, at = '', scripts = [], i
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
+${asks ? `<meta http-equiv="Content-Security-Policy" content="${esc(asks)}">\n` : ''}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(address)}">
 ${index ? '' : '<meta name="robots" content="noindex">\n'}<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -319,10 +326,11 @@ function docsPage(/** @type {{path:string,title:string,description:string,html:s
   const list = docs.map(([group, pages]) => `<h2>${group}</h2><ul>${pages.map(([to, said]) => `<li><a href="/${to}"${to === p.path ? ' aria-current="page"' : ''}>${esc(said)}</a></li>`).join('')}</ul>`).join('');
   const step = (/** @type {number} */ by, /** @type {string} */ said) => (flat[here + by] ? `<a href="/${flat[here + by][0]}">${said}${esc(flat[here + by][1])}</a>` : '<span></span>');
   const source = p.from ? `<p class="edit">Written from <a href="${web.repo}/blob/main/${p.from}"><code>${esc(p.from)}</code></a> in the repository, so the two cannot disagree.</p>` : '';
-  // On a phone the list folds away above the page. It is written open, so it is there with no script at all.
+  // On a phone the list folds away above the page. It is written open, so it is there with no script at all,
+  // and it opens again when the page is made wide: there its summary is not shown, so nothing else could open it.
   const body = `<div class="wrap docs">
 <aside class="side"><details open><summary>Docs: every page</summary><nav aria-label="The docs">${list}</nav></details></aside>
-<script>if (matchMedia('(max-width: 860px)').matches) document.querySelector('.side details').open = false;</script>
+<script>{ const narrow = matchMedia('(max-width: 860px)'), fold = () => (document.querySelector('.side details').open = !narrow.matches); narrow.addEventListener('change', fold); fold(); }</script>
 <article class="prose">
 ${p.html}
 ${source}
@@ -560,6 +568,7 @@ ${shelves.map((s) => `<li><a href="/library/${s.list}"><b>${esc(s.title)}</b><sp
     description: 'Paste a block of Mermaid and see it drawn twice, side by side: by Mermaid itself and by Merlive, which places it by rule. Nothing you paste leaves your browser.',
     at: 'try',
     scripts: ['try'],
+    asks: web.asks,
     body: `<div class="wrap section">
 <div class="prose"><h1>Draw it both ways</h1>
 <p>Paste a block of Mermaid. Mermaid ${esc(web.mermaid)} draws it as it comes. Merlive ${esc(version)} places it by rule, with the same scripts the skill runs, and says which rules it checked. Your Mermaid is drawn in your browser and sent nowhere.</p></div>
@@ -690,7 +699,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (process.argv.includes('--serve')) {
     // As the site's host serves it: /docs/why is docs/why.html, and an address with nothing at it is the 404 page.
     createServer((req, res) => {
-      const path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname).replace(/\/$/, '');
+      let path;
+      try {
+        path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname).replace(/\/$/, '');
+      } catch {
+        // An address that cannot be read ("/bad%") is that request's mistake, not a reason to stop serving.
+        res.writeHead(400, { 'content-type': types['.txt'] });
+        return res.end('That address cannot be read.');
+      }
       const file = [path, `${path}.html`, `${path}/index.html`].map((p) => join(out, p)).find((p) => p.startsWith(out) && existsSync(p) && extname(p));
       res.writeHead(file ? 200 : 404, { 'content-type': types[file ? extname(file) : '.html'] ?? 'application/octet-stream' });
       res.end(readFileSync(file ?? join(out, '404.html')));

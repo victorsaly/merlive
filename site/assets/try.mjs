@@ -97,7 +97,8 @@ let turn = 0;
 
 /** Mermaid's side: its own script, as it comes, in the theme picked. */
 async function theirOwn() {
-  const mine = ++turn, text = source.value, pane = view.value === 'drag' ? dragTheirs : theirs;
+  // Into the dragged box only when it is shown: a kind Merlive leaves has no drag, and Mermaid's own pane is up.
+  const mine = ++turn, text = source.value, pane = dragged.hidden ? theirs : dragTheirs;
   try {
     mermaid ??= (await import(`https://cdn.jsdelivr.net/npm/mermaid@${root.dataset.mermaid}/dist/mermaid.esm.min.mjs`)).default;
   } catch {
@@ -121,8 +122,9 @@ async function theirOwn() {
 }
 
 let timer = 0;
-const both = () => {
-  ours();
+// Merlive's first: it settles which box Mermaid's side is shown in.
+const both = async () => {
+  await ours();
   theirOwn();
 };
 source.addEventListener('input', () => {
@@ -130,15 +132,19 @@ source.addEventListener('input', () => {
   timer = setTimeout(both, tried.wait);
 });
 theme.addEventListener('change', theirOwn);
-designPick.addEventListener('change', ours);
+designPick.addEventListener('change', both);
 view.addEventListener('change', both);
 
 /** A sample of the library, by its list and name, put in the box and drawn. */
+let asking = 0;
 async function take(/** @type {string} */ name) {
   if (!/^[\w-]+\/[\w-]+$/.test(name)) return;
+  // Each asking is numbered: of two picked quickly, the one that answers late is dropped.
+  const mine = ++asking;
   const res = await fetch(`/library/source/${name}.mmd`);
-  if (!res.ok) return;
-  source.value = await res.text();
+  const text = res.ok ? await res.text() : null;
+  if (text === null || mine !== asking) return;
+  source.value = text;
   if ([...sample.options].some((o) => o.value === name)) sample.value = name;
   both();
 }
