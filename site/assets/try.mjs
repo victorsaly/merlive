@@ -65,7 +65,8 @@ async function ours() {
   save.hidden = false;
   if (view.value === 'page') {
     live.hidden = false;
-    live.srcdoc = last.page;
+    // The same page is left as it is: put in again, it would start over under a reader who was part-way through it.
+    if (live.srcdoc !== last.page) live.srcdoc = last.page;
   } else {
     // Dragged, the two share one box below, so the panes above stand down; else the picture has its own.
     const img = view.value === 'drag' ? dragOurs : stillImg;
@@ -133,7 +134,15 @@ source.addEventListener('input', () => {
 });
 theme.addEventListener('change', theirOwn);
 designPick.addEventListener('change', both);
-view.addEventListener('change', both);
+// Only the drag moves Mermaid's drawing to another box: between a page and a picture it is left alone, so
+// Mermaid is not asked to draw the same thing again.
+let shown = view.value;
+view.addEventListener('change', () => {
+  const moved = shown === 'drag' || view.value === 'drag';
+  shown = view.value;
+  if (moved) both();
+  else ours();
+});
 
 /** A sample of the library, by its list and name, put in the box and drawn. */
 let asking = 0;

@@ -708,7 +708,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         return res.end('That address cannot be read.');
       }
       const file = [path, `${path}.html`, `${path}/index.html`].map((p) => join(out, p)).find((p) => p.startsWith(out) && existsSync(p) && extname(p));
-      res.writeHead(file ? 200 : 404, { 'content-type': types[file ? extname(file) : '.html'] ?? 'application/octet-stream' });
+      // Nothing is kept by the browser: after a build, a page must not meet a script from the build before.
+      res.writeHead(file ? 200 : 404, { 'content-type': types[file ? extname(file) : '.html'] ?? 'application/octet-stream', 'cache-control': 'no-store' });
       res.end(readFileSync(file ?? join(out, '404.html')));
     }).listen(web.port, () => console.log(`serving it at http://localhost:${web.port} (Ctrl and C to stop)`));
   }
