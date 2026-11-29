@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.6.0 (unreleased)
+## 0.6.1 (unreleased)
+
+- **The drag between two drawings is the whole width of the page and starts down the middle of both**: the box
+  had shrunk to the wider drawing and sat at the left, its two names lying on each other. Its handle's grip is
+  half-way down the drawings, and stays on the screen while a tall pair is scrolled past.
+- **Try it reads five example sites**: a docs site, a dark blog, a bank, a pastel shop and a terminal, each a few
+  lines of a made-up stylesheet (`site/assets/sites.mjs`). They are not themes: each is handed to the script
+  setup reads a site with, and what it found, changed and made is shown, as for a reader's own. The pastel
+  shop's accent is too faint for a line, so a reader sees one put right. Picking one puts its stylesheet under
+  "In your own colours", to change and read again.
+- The skill itself draws nothing differently.
+
+## 0.6.0 (2026-11-29)
 
 - **Merlive has a site of its own, merlive.victorsaly.com**, made from this repository by `scripts/website.mjs`
   with nothing installed (`npm run site`, `site:serve` to look, `site:deploy` to publish):

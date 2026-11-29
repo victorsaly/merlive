@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { built, fronted, kinds, linkFrom, markdown, sectionOf, shell, slugOf, web } from '../scripts/website.mjs';
 import { lists } from '../scripts/coverage.mjs';
 import { drawer } from '../site/assets/draw.mjs';
+import { sites } from '../site/assets/sites.mjs';
+import { designOf, readingOf } from '../skills/merlive/scripts/site.mjs';
 import { blocksOf, parse } from '../skills/merlive/scripts/parse.mjs';
 import { layout } from '../skills/merlive/scripts/layout.mjs';
 import { designFrom, designWith } from '../skills/merlive/scripts/design.mjs';
@@ -122,6 +124,21 @@ describe('Try it draws what the command draws', () => {
     const long = draw('sequenceDiagram\n  participant A as Pneumonoultramicroscopicsilicovolcanoconiosis\n  A->>B: hi', designFrom());
     assert.equal(long.pass, false);
     assert.deepEqual(long.checks.filter((c) => !c.ok).map((c) => c.id), ['S7']);
+  });
+
+  it('offers five example sites, each read as setup reads a site, and one whose accent it has to change', () => {
+    assert.equal(sites.length, 5);
+    const example = blocksOf(read('examples/order-approval.md'))[0];
+    const changed = [];
+    for (const site of sites) {
+      const made = designOf(readingOf([site.css]), { name: site.id, from: site.name });
+      assert.ok(made.file.light, `${site.name}: its colours are found`);
+      assert.match(made.said.found[0], /^page #[0-9a-f]{6}, text #[0-9a-f]{6}, accent #[0-9a-f]{6}, face /, site.name);
+      assert.ok(draw(example.source, designFrom(made.file), {}).pass, `${site.name}: a diagram in it passes every rule`);
+      assert.doesNotMatch(site.css, /https?:|@import|url\(/, `${site.name} asks for nothing`);
+      if (made.said.changed.length) changed.push(site.id);
+    }
+    assert.deepEqual(changed, ['shop'], 'the pastel accent is too faint for a line, and setup says so');
   });
 
   it('names every kind the command names when it leaves a block', () => {
