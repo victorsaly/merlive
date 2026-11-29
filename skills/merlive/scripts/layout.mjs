@@ -257,9 +257,9 @@ export function crossingsOf(/** @type {Pt[]} */ one, /** @type {Pt[]} */ other) 
   return found;
 }
 
-/** How many times two lines cross, and how many times they run along each other. */
+/** How many times two lines cross, how many times they run along each other, and whether they cross beside a turn. */
 export function meet(/** @type {Pt[]} */ one, /** @type {Pt[]} */ other) {
-  const crossings = crossingsOf(one, other).length;
+  const crossed = crossingsOf(one, other);
   let overlaps = 0;
   for (const [a, b] of segmentsOf(one)) {
     for (const [c, d] of segmentsOf(other)) {
@@ -271,7 +271,7 @@ export function meet(/** @type {Pt[]} */ one, /** @type {Pt[]} */ other) {
       if (Math.abs(a[key] - c[key]) < 3 && shared > 2) overlaps++;
     }
   }
-  return { crossings, overlaps };
+  return { crossings: crossed.length, overlaps, beside: crossed.some((c) => c.clear < measure.crossClear) };
 }
 
 // ---- the layout ------------------------------------------------------------------------------------------
@@ -576,6 +576,8 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     const [atEnds, atStarts] = reversed ? [atStart, measure.framePad] : [measure.framePad, atStart];
     return [atEnds * most(ends, r - 1), atStarts * most(starts, r)];
   };
+  /** @type {number[]} what a room is made wider by, in the placement being settled, for the tracks of lines that cross in it */
+  const grown = [];
   const wider = Array.from({ length: ranks + 1 }, (_, r) => {
     const frames = most(ends, r - 1) + most(starts, r);
     // From the far end, a frame's top (and its name) is where the frame ends along the flow, not where it starts.
@@ -625,14 +627,15 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
   const high = (/** @type {string} */ id) => bh + (dir === 'LR' ? 0 : extraHeight(byId.get(id) ?? {}, box));
   const tall = Array.from({ length: ranks + 1 }, (_, r) => Math.max(bh, ...ids.filter((id) => rank.get(id) === r).map(high)));
   /** Where rank r begins along the flow: after every rank before it and its gap, and every wider gap. */
-  const along = (/** @type {number} */ r) => measure.pad + tall.slice(0, r).reduce((a, b) => a + b + rankGap, 0) + wider.slice(0, r + 1).reduce((a, b) => a + b, 0);
+  const roomAt = (/** @type {number} */ r) => (wider[r] ?? 0) + (grown[r] ?? 0);
+  const along = (/** @type {number} */ r) => measure.pad + tall.slice(0, r).reduce((a, b) => a + b + rankGap, 0) + wider.slice(0, r + 1).reduce((a, _, i) => a + roomAt(i), 0);
 
   /**
    * Everything that follows from where the boxes are: their coordinates, each link's route, its port and its
    * track, and what the result costs in lines through boxes, crossings and shared paths. Thorough also tries
    * every order of the lines on each side of a box; without it, it is quick enough to try many placements.
    */
-  const settle = (/** @type {boolean} */ thorough) => {
+  const settleOnce = (/** @type {boolean} */ thorough, fine = false) => {
     const firstLane = Math.min(0, ...lane.values());
     // Across the flow, a frame takes room beside its lanes for its name: top to bottom, the room a frame made
     // wider takes past its right side; left to right, the room a name's other lines take above it. Which lane
@@ -681,7 +684,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     // With a frame ending above the room and another beginning below it, its middle is the middle of the band
     // between their edges.
     const roomAfter = (/** @type {number} */ g) => {
-      const [upper, lower] = between(g + 1), gap = rankGap + (wider[g + 1] ?? 0);
+      const [upper, lower] = between(g + 1), gap = rankGap + roomAt(g + 1);
       return along(g) + (tall[g] ?? bh) + (upper && lower ? (upper + gap - lower) / 2 : gap / 2);
     };
     const shapeOf = (/** @type {Route} */ r, /** @type {Pt} */ a, /** @type {Pt} */ b) =>
@@ -774,9 +777,13 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     // on one, where the other's line turns off its track.
     /** @type {Set<number>} */
     const spread = new Set();
+    /** How much of a room its tracks may take: all of it but their room from the boxes, and what it was made wider for them. */
+    const roomFor = (/** @type {number} */ gap) => rankGap + (grown[gap + 1] ?? 0) - 2 * measure.trackEdge;
+    /** The rooms too narrow for their tracks to be as far apart as their lines' crossings need, and by how much. */
+    const short = () => new Map([...rooms].filter(([gap]) => spread.has(gap)).map(([gap, tracks]) => /** @type {[number, number]} */ ([gap, (tracks.length - 1) * measure.crossClear - roomFor(gap)])).filter(([, more]) => more > 0));
     const setTracks = () => {
       for (const [gap, tracks] of rooms) {
-        const step = Math.min(spread.has(gap) ? measure.crossClear : measure.trackStep, (rankGap - 2 * measure.trackEdge) / Math.max(1, tracks.length - 1));
+        const step = Math.min(spread.has(gap) ? measure.crossClear : measure.trackStep, roomFor(gap) / Math.max(1, tracks.length - 1));
         tracks.forEach((track, i) => track.forEach((r) => (r.ty = roomAfter(gap) + (i - (tracks.length - 1) / 2) * step)));
       }
     };
@@ -808,6 +815,18 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
           const key = `${n.id}|${side}|${half}`;
           groups.set(key, [...(groups.get(key) ?? []), en]);
         }
+      }
+      // The lines leaving the foot of a box and those entering the head of the box under it, on the same half,
+      // would have their ports at the same places: they share the half's places instead, each its own, so a
+      // line entering never steps aside onto the turn of one leaving, where the two would cross beside it.
+      for (const key of [...groups.keys()]) {
+        const [id, side, half] = key.split('|');
+        const n = nodes[id], under = side === 'bottom' && all.find((m) => m.lane === n.lane && m.rank === n.rank + 1);
+        const below = under ? `${under.id}|top|${half}` : '';
+        if (!under || !groups.has(below)) continue;
+        groups.set(`${key}|${under.id}`, [...(groups.get(key) ?? []), ...(groups.get(below) ?? [])]);
+        groups.delete(key);
+        groups.delete(below);
       }
       for (const [key, list] of groups) list.sort((a, b) => far(a, /** @type {Side} */ (key.split('|')[1])) - far(b, /** @type {Side} */ (key.split('|')[1])));
     };
@@ -855,7 +874,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       }
     };
     /** Whether two lines cross beside a turn of either. */
-    const beside = (/** @type {Route} */ a, /** @type {Route} */ b) => crossingsOf(a.points, b.points).some((c) => c.clear < measure.crossClear);
+    const beside = (/** @type {Route} */ a, /** @type {Route} */ b) => meet(a.points, b.points).beside;
     const build = () => {
       setChannels();
       spread.clear();
@@ -871,14 +890,16 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         }
       }
     };
+    // A crossing beside a turn breaks P4 as surely as one too many, and a diagram has one in every eight links to
+    // spare: it costs more than a crossing, so one is added where that takes another off a turn.
+    const besidePrice = 12;
     const cost = () => {
       let c = 0;
       for (let i = 0; i < routes.length; i++) {
         c += 50 * hits(routes[i].points, routes[i].s, routes[i].t);
         for (let j = i + 1; j < routes.length; j++) {
           const m = meet(routes[i].points, routes[j].points);
-          // A crossing beside a turn costs less than a crossing: one is never added to move another off a turn.
-          c += 10 * m.crossings + 8 * m.overlaps + (beside(routes[i], routes[j]) ? 6 : 0);
+          c += 10 * m.crossings + 8 * m.overlaps + (m.beside ? besidePrice : 0);
         }
       }
       return c;
@@ -907,26 +928,86 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         build();
       }
     }
-    if (!thorough) return { nodes, all, routes, cost: cost() };
+    if (!thorough) return { nodes, all, routes, cost: cost(), short: short() };
     // Trying every order is only affordable for a few lines on a side, or a few tracks in a room; four makes
     // twenty-four orders. What can be reordered: the lines on one side of a box, and the tracks of one room.
-    const few = 4, passes = 3;
+    const few = 4, passes = 3, most = 10;
+    /**
+     * The order of a room's tracks that costs least between their own lines. Two lines of one room cross, or
+     * not, by which of their tracks is above, whatever the others do: so what each track costs above each other
+     * is found once, and the cheapest order of them all built up a set of tracks at a time.
+     */
+    const cheapest = (/** @type {Route[][]} */ tracks, /** @type {number} */ gap) => {
+      const k = tracks.length, mid = roomAfter(gap), half = measure.crossClear / 2;
+      const between = (/** @type {Route[]} */ upper, /** @type {Route[]} */ lower) => {
+        upper.forEach((r) => (r.ty = mid - half));
+        lower.forEach((r) => (r.ty = mid + half));
+        [...upper, ...lower].forEach(draw);
+        let c = 0;
+        for (const a of upper) for (const b of lower) {
+          const m = meet(a.points, b.points);
+          c += 10 * m.crossings + 8 * m.overlaps + (m.beside ? besidePrice : 0);
+        }
+        return c;
+      };
+      const above = tracks.map((a, i) => tracks.map((b, j) => (i === j ? 0 : between(a, b))));
+      /** @type {{c:number,order:number[]}[]} */
+      const best = [{ c: 0, order: [] }];
+      for (let set = 0; set < 1 << k; set++) {
+        if (!best[set]) continue;
+        for (let j = 0; j < k; j++) {
+          if (set & (1 << j)) continue;
+          const c = best[set].c + best[set].order.reduce((sum, i) => sum + above[i][j], 0), to = set | (1 << j);
+          if (!best[to] || c < best[to].c) best[to] = { c, order: [...best[set].order, j] };
+        }
+      }
+      return best[(1 << k) - 1].order.map((i) => tracks[i]);
+    };
+    /**
+     * Every room's tracks in their cheapest order for where its lines now leave and enter their boxes. Only once
+     * the boxes are placed: costed so while they are being moved, a place with more lines crowded on one side of
+     * a box could win for crossing less, and nothing yet prices a crowded side.
+     */
+    const settleTracks = () => {
+      build();
+      if (!fine) return;
+      for (const [gap, tracks] of rooms) if (tracks.length > 1 && tracks.length <= most) rooms.set(gap, cheapest(tracks, gap));
+      build();
+    };
     const reorder = () => {
-      /** @type {[Map<any, any[]>, any][]} */
-      const reorderable = [...[...groups.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([groups, k])), ...[...rooms.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([rooms, k]))];
+      settleTracks();
       for (let pass = 0, better = true; pass < passes && better; pass++) {
         better = false;
-        for (const [map, key] of reorderable) {
-          const list = map.get(key) ?? [];
-          if (list.length < 2 || list.length > few) continue;
+        // Where lines leave and enter decides which order of tracks is cheapest, so each order of a side's lines
+        // is costed with its rooms' tracks in theirs. Past a few lines, each two side by side are tried the other
+        // way round instead of every order.
+        for (const key of groups.keys()) {
+          const list = groups.get(key) ?? [];
+          if (list.length < 2) continue;
+          let best = cost(), keep = [...list], kept = new Map(rooms);
+          const tries = list.length <= few ? orders(list) : list.slice(1).map((_, i) => [...list.slice(0, i), list[i + 1], list[i], ...list.slice(i + 2)]);
+          for (const o of tries) {
+            groups.set(key, o);
+            settleTracks();
+            const c = cost();
+            if (c < best) [best, keep, kept, better] = [c, o, new Map(rooms), true];
+          }
+          groups.set(key, keep);
+          for (const [gap, tracks] of kept) rooms.set(gap, tracks);
+          build();
+        }
+        // A room whose tracks were not put in their cheapest order (while boxes are moved, or with too many of
+        // them for that to be quick) has every order tried, or past a few, each two side by side swapped.
+        for (const [gap, list] of rooms) {
+          if (list.length < 2 || (fine && list.length <= most)) continue;
           let best = cost(), keep = [...list];
-          for (const o of orders(list)) {
-            map.set(key, o);
+          for (const o of list.length <= few ? orders(list) : list.slice(1).map((_, i) => [...list.slice(0, i), list[i + 1], list[i], ...list.slice(i + 2)])) {
+            rooms.set(gap, o);
             build();
             const c = cost();
             if (c < best) [best, keep, better] = [c, o, true];
           }
-          map.set(key, keep);
+          rooms.set(gap, keep);
           build();
         }
       }
@@ -956,14 +1037,36 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       build();
       reorder();
     }
-    return { nodes, all, routes, cost: cost() };
+    return { nodes, all, routes, cost: cost(), short: short() };
+  };
+
+  // A room whose lines cross, with more tracks than it holds 16px apart, is made wider for them, and everything
+  // is settled again where it now is: squeezed, two of its lines would cross beside a turn. Every placement tried
+  // is costed so, or one would lose for crossings that only its squeezing made.
+  const settle = (/** @type {boolean} */ thorough, fine = false) => {
+    grown.length = 0;
+    let settled = settleOnce(thorough, fine);
+    for (let again = 0; again < 3 && settled.short.size; again++) {
+      for (const [gap, more] of settled.short) grown[gap + 1] = (grown[gap + 1] ?? 0) + more;
+      settled = settleOnce(thorough, fine);
+    }
+    return settled;
   };
 
   // A box moves to another free lane of its rank when that costs less: fewer lines through boxes, fewer
   // crossings. Being far from the spine and being on the other side from where its kind goes both cost a
   // little, so a box only leaves its place for a reason.
-  const weights = { far: 1, otherSide: 3, tries: 3 };
+  // A lane more than the fullest row needs costs more than a crossing: rows whose boxes stand apart, or shifted
+  // one against the next, read as no grid at all, where one more crossing within what is allowed does not.
+  const weights = { far: 1, otherSide: 3, tries: 3, lane: 12 };
   const weigh = (/** @type {string} */ id, /** @type {number} */ l) => Math.abs(l) * weights.far + (Math.sign(l) === sideOf.get(id) ? 0 : weights.otherSide);
+  /** What the lanes cost past as many as the fullest row has boxes. */
+  const pastFullest = () => {
+    /** @type {Map<number, number>} */
+    const rows = new Map();
+    for (const id of lane.keys()) rows.set(rank.get(id) ?? 0, (rows.get(rank.get(id) ?? 0) ?? 0) + 1);
+    return (new Set(lane.values()).size - Math.max(...rows.values())) * weights.lane;
+  };
   let quick = settle(true).cost;
   // Placed as they first fall, most diagrams cost nothing and are left alone.
   const worthTrying = quick > 0;
@@ -976,12 +1079,13 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       for (let l = -furthest; l <= furthest; l++) {
         const now = lane.get(id) ?? 0;
         if (l === 0 || l === now || taken.has(`${r}:${l}`)) continue;
+        const was = pastFullest();
         lane.set(id, l);
-        const tried = settle(true).cost;
-        if (tried + weigh(id, l) < quick + weigh(id, now)) {
+        const tried = settle(true).cost + pastFullest();
+        if (tried + weigh(id, l) < quick + was + weigh(id, now)) {
           taken.delete(`${r}:${now}`);
           taken.add(`${r}:${l}`);
-          [quick, moved] = [tried, true];
+          [quick, moved] = [tried - pastFullest(), true];
         } else lane.set(id, now);
       }
     }
@@ -991,7 +1095,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     const usedLanes = [...new Set([...lane.values()].filter((l) => Math.sign(l) === side).map(Math.abs))].sort((a, b) => a - b);
     for (const [id, l] of lane) if (Math.sign(l) === side) lane.set(id, side * (usedLanes.indexOf(Math.abs(l)) + 1));
   }
-  const { nodes, all, routes } = settle(true);
+  const { nodes, all, routes } = settle(true, true);
 
   // 7. Turn it to the side it was asked for, then on its side for a left-to-right flow.
   // A line round the far side may have gone past the edge; everything moves over to give it its margin.

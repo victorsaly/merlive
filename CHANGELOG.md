@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.5.10 (unreleased)
+## 0.5.11 (unreleased)
+
+- **Three boxes that each lead to the same three are drawn**: `A & B & C --> D & E & F` was refused, its nine
+  forced crossings squeezed so close that one sat beside a turn. It is now drawn as three over three, as Mermaid
+  draws it, top to bottom in three lanes. The room between two rows is made wider where lines that cross need it,
+  a box and the box under it share the places their lines leave and enter by, and the order of lines in a room is
+  the one that crosses least. Left to right it is drawn too, though wider, its rows not lined up.
+- `A & B --> C & D` top to bottom crosses clear of its turns with both lines going into the tops of their boxes,
+  no longer round the side of one.
+
+## 0.5.10 (2026-11-29)
 
 - **Two lines that swap sides cross clear of their turns**: in `A & B --> C & D` the crossing the diagram forces
   sat a few pixels past where both lines turned, so it read as one line turning into the other. A crossing now
