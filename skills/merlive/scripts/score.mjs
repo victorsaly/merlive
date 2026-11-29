@@ -1,7 +1,7 @@
 // Why: a rule nobody checks is a wish. Every placement rule in docs/PLACEMENT.md is a check here, so a
 // diagram that breaks one is not written, and the message says which rule and where. Pure.
 
-import { compartmentsOf, frameEdge, hitsBox, meet, measure, nameAlong, nameBeside, overNeeds, roomFor, rowsRoom, segmentsOf, tableNeeds, textOf, wrap } from './layout.mjs';
+import { compartmentsOf, crossingsOf, frameEdge, hitsBox, meet, measure, nameAlong, nameBeside, overNeeds, roomFor, rowsRoom, segmentsOf, tableNeeds, textOf, wrap } from './layout.mjs';
 import { colourChecks, looksOf } from './design.mjs';
 import { gridMeasure } from './grid.mjs';
 
@@ -118,11 +118,14 @@ export function score(model, lay, design) {
   // P4, P5
   let crossings = 0;
   /** @type {string[]} */
-  const along = [];
+  const along = [], beside = [];
   edges.forEach((a, i) => edges.slice(i + 1).forEach((b) => {
     const m = meet(a.points, b.points);
     crossings += m.crossings;
     if (m.overlaps) along.push(`${a.id} and ${b.id} run along each other`);
+    // Beside a turn, a crossing reads as one line turning into the other, forced or not.
+    const near = crossingsOf(a.points, b.points).filter((c) => c.clear < measure.crossClear);
+    if (near.length) beside.push(`${a.id} and ${b.id} cross ${Math.round(Math.min(...near.map((c) => c.clear)))}px from where a line turns; a crossing is ${measure.crossClear}px clear of a turn, so it reads as two lines passing`);
   }));
   // Where its author placed the blocks, a crossing is not forced by the graph but chosen with the places: none is forgiven for it.
   // A frame's edge is a line too: a link that runs along it reads as part of the frame.
@@ -131,7 +134,7 @@ export function score(model, lay, design) {
   const count = crossings === 1 ? '1 crossing' : `${crossings} crossings`;
   const tooMany = forced ? `${count}; ${edges.length} links allow ${allowed}, and the diagram forces ${forced} more` : `${count}, and ${edges.length} links allow ${allowed}`;
   const fine = !forced || !crossings ? count : crossings <= forced ? `${count}, which this diagram cannot be drawn without` : `${count}, ${forced} of which this diagram cannot be drawn without`;
-  add('P4', 'Lines cross as little as the graph allows', crossings > allowed + forced ? [tooMany] : [], fine);
+  add('P4', 'Lines cross as little as the graph allows', [...(crossings > allowed + forced ? [tooMany] : []), ...beside], fine);
   add('P5', 'No two lines share a path', along, 'none do');
 
   // P6

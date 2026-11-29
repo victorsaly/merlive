@@ -30,6 +30,8 @@ export const measure = {
   loop: 16, // how far a link from a box to itself goes out from the side of its box before it comes back
   trackStep: 12, // between two lines that share the room between two ranks
   trackEdge: 12, // the least from such a line to the boxes either side of that room
+  crossClear: 16, // from a crossing to where either line turns: a turn's round takes 8, and as much again of straight
+  // line past it lets the two be seen to pass, not one to turn into the other
   mostLines: 4, // of words in a box, and only when its author wrote that many; a plain label is wrapped to two
   labelWrap: 24, // characters a line of a link's words runs to before it wraps
   labelLine: 14, // px between two lines of a link's words
@@ -229,25 +231,44 @@ export function hitsBox(/** @type {[Pt,Pt]} */ [a, b], /** @type {{x:number,y:nu
   return Math.max(a.x, b.x) > l && Math.min(a.x, b.x) < r && Math.max(a.y, b.y) > t && Math.min(a.y, b.y) < m;
 }
 
+/**
+ * Where two lines cross, and how far each crossing is from the nearest turn of either line. A line's ends are
+ * not turns: they are at its boxes.
+ * @returns {{x:number,y:number,clear:number}[]}
+ */
+export function crossingsOf(/** @type {Pt[]} */ one, /** @type {Pt[]} */ other) {
+  /** @type {{x:number,y:number,clear:number}[]} */
+  const found = [];
+  const ours = segmentsOf(one), theirs = segmentsOf(other);
+  ours.forEach(([a, b], i) => theirs.forEach(([c, d], j) => {
+    const flatA = a.y === b.y, flatC = c.y === d.y;
+    if (flatA === flatC) return;
+    const [h1, h2] = flatA ? [a, b] : [c, d];
+    const [v1, v2] = flatA ? [c, d] : [a, b];
+    const inX = v1.x > Math.min(h1.x, h2.x) + 1 && v1.x < Math.max(h1.x, h2.x) - 1;
+    const inY = h1.y > Math.min(v1.y, v2.y) + 1 && h1.y < Math.max(v1.y, v2.y) - 1;
+    if (!inX || !inY) return;
+    const at = { x: v1.x, y: h1.y };
+    // A stretch's first point is a turn unless the line starts there, and its last unless the line ends there.
+    const turnsOf = (/** @type {Pt} */ p, /** @type {Pt} */ q, /** @type {number} */ k, /** @type {number} */ n) => [...(k > 0 ? [p] : []), ...(k < n - 1 ? [q] : [])];
+    const turns = [...turnsOf(a, b, i, ours.length), ...turnsOf(c, d, j, theirs.length)];
+    found.push({ ...at, clear: Math.min(Infinity, ...turns.map((t) => Math.abs(t.x - at.x) + Math.abs(t.y - at.y))) });
+  }));
+  return found;
+}
+
 /** How many times two lines cross, and how many times they run along each other. */
 export function meet(/** @type {Pt[]} */ one, /** @type {Pt[]} */ other) {
-  let crossings = 0;
+  const crossings = crossingsOf(one, other).length;
   let overlaps = 0;
   for (const [a, b] of segmentsOf(one)) {
     for (const [c, d] of segmentsOf(other)) {
       const flatA = a.y === b.y, flatC = c.y === d.y;
-      if (flatA !== flatC) {
-        const [h1, h2] = flatA ? [a, b] : [c, d];
-        const [v1, v2] = flatA ? [c, d] : [a, b];
-        const inX = v1.x > Math.min(h1.x, h2.x) + 1 && v1.x < Math.max(h1.x, h2.x) - 1;
-        const inY = h1.y > Math.min(v1.y, v2.y) + 1 && h1.y < Math.max(v1.y, v2.y) - 1;
-        if (inX && inY) crossings++;
-      } else {
-        const key = flatA ? /** @type {const} */ ('y') : /** @type {const} */ ('x');
-        const along = flatA ? /** @type {const} */ ('x') : /** @type {const} */ ('y');
-        const shared = Math.min(Math.max(a[along], b[along]), Math.max(c[along], d[along])) - Math.max(Math.min(a[along], b[along]), Math.min(c[along], d[along]));
-        if (Math.abs(a[key] - c[key]) < 3 && shared > 2) overlaps++;
-      }
+      if (flatA !== flatC) continue;
+      const key = flatA ? /** @type {const} */ ('y') : /** @type {const} */ ('x');
+      const along = flatA ? /** @type {const} */ ('x') : /** @type {const} */ ('y');
+      const shared = Math.min(Math.max(a[along], b[along]), Math.max(c[along], d[along])) - Math.max(Math.min(a[along], b[along]), Math.min(c[along], d[along]));
+      if (Math.abs(a[key] - c[key]) < 3 && shared > 2) overlaps++;
     }
   }
   return { crossings, overlaps };
@@ -648,8 +669,10 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
 
     // 6. Routes. Each link takes one of a few shapes, tried in an order that keeps the spine's top and bottom for
     //    the spine: straight; across then along (HV); along then across (VH); along, across in the room between
-    //    two ranks, along again (VHV), which is how a branch fans out; and round the outside.
-    /** @typedef {{e:import('./parse.mjs').Edge,s:Placed,t:Placed,shape:'straight'|'HV'|'VH'|'VHV'|'outer',sSide:Side,tSide:Side,cx:number,out:1|-1,gap:number,ty:number,points:Pt[]}} Route */
+    //    two ranks, along again (VHV), which is how a branch fans out; and round the outside. One more is only
+    //    tried for a line that would cross another beside a turn: along, across, down the gap beside the box it
+    //    goes to and into its side (VHVH), so the crossing is in that gap, clear of every turn.
+    /** @typedef {{e:import('./parse.mjs').Edge,s:Placed,t:Placed,shape:'straight'|'HV'|'VH'|'VHV'|'VHVH'|'outer',sSide:Side,tSide:Side,cx:number,out:1|-1,gap:number,ty:number,points:Pt[]}} Route */
     const mid = (/** @type {Placed} */ n, /** @type {Side} */ side, off = 0) =>
       side === 'top' ? { x: n.x + off, y: n.y - n.h / 2 } : side === 'bottom' ? { x: n.x + off, y: n.y + n.h / 2 } : side === 'left' ? { x: n.x - n.w / 2, y: n.y + off } : { x: n.x + n.w / 2, y: n.y + off };
     const others = (/** @type {Placed} */ s, /** @type {Placed} */ t) => all.filter((n) => n !== s && n !== t);
@@ -666,6 +689,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         : r.shape === 'HV' ? [a, { x: b.x, y: a.y }, b]
           : r.shape === 'VH' ? [a, { x: a.x, y: b.y }, b]
             : r.shape === 'VHV' ? [a, { x: a.x, y: r.ty }, { x: b.x, y: r.ty }, b]
+              : r.shape === 'VHVH' ? [a, { x: a.x, y: r.ty }, { x: r.cx, y: r.ty }, { x: r.cx, y: b.y }, b]
               : [a, { x: r.cx, y: a.y }, { x: r.cx, y: b.y }, b];
     /** Where the outside is for a link between two ranks: past every box in between, on one side or the other. */
     const outside = (/** @type {Placed} */ s, /** @type {Placed} */ t, /** @type {1|-1} */ out) => {
@@ -733,17 +757,26 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     // Lines that cross in the same room between two ranks each get a track there, so none lies on another.
     /** @type {Map<number, Route[][]>} */
     const rooms = new Map();
-    const span = (/** @type {Route} */ r) => [Math.min(r.s.x, r.t.x) - bw / 2, Math.max(r.s.x, r.t.x) + bw / 2];
-    for (const r of routes.filter((x) => x.shape === 'VHV').sort((a, b) => span(b)[1] - span(b)[0] - (span(a)[1] - span(a)[0]))) {
-      const tracks = rooms.get(r.gap) ?? [];
-      const free = tracks.find((track) => track.every((o) => span(o)[1] <= span(r)[0] || span(o)[0] >= span(r)[1]));
-      if (free) free.push(r);
-      else tracks.push([r]);
-      rooms.set(r.gap, tracks);
-    }
+    const across = (/** @type {Route} */ r) => (r.shape === 'VHVH' ? r.cx : r.t.x);
+    const span = (/** @type {Route} */ r) => [Math.min(r.s.x, across(r)) - bw / 2, Math.max(r.s.x, across(r)) + bw / 2];
+    const setRooms = () => {
+      rooms.clear();
+      for (const r of routes.filter((x) => x.shape === 'VHV' || x.shape === 'VHVH').sort((a, b) => span(b)[1] - span(b)[0] - (span(a)[1] - span(a)[0]))) {
+        const tracks = rooms.get(r.gap) ?? [];
+        const free = tracks.find((track) => track.every((o) => span(o)[1] <= span(r)[0] || span(o)[0] >= span(r)[1]));
+        if (free) free.push(r);
+        else tracks.push([r]);
+        rooms.set(r.gap, tracks);
+      }
+    };
+    setRooms();
+    // Two tracks whose lines cross each other are as far apart as a crossing keeps from a turn: the crossing is
+    // on one, where the other's line turns off its track.
+    /** @type {Set<number>} */
+    const spread = new Set();
     const setTracks = () => {
       for (const [gap, tracks] of rooms) {
-        const step = Math.min(measure.trackStep, (rankGap - 2 * measure.trackEdge) / Math.max(1, tracks.length - 1));
+        const step = Math.min(spread.has(gap) ? measure.crossClear : measure.trackStep, (rankGap - 2 * measure.trackEdge) / Math.max(1, tracks.length - 1));
         tracks.forEach((track, i) => track.forEach((r) => (r.ty = roomAfter(gap) + (i - (tracks.length - 1) / 2) * step)));
       }
     };
@@ -821,12 +854,22 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         draw(en.r);
       }
     };
+    /** Whether two lines cross beside a turn of either. */
+    const beside = (/** @type {Route} */ a, /** @type {Route} */ b) => crossingsOf(a.points, b.points).some((c) => c.clear < measure.crossClear);
     const build = () => {
       setChannels();
-      setOffsets();
-      setTracks();
-      routes.forEach(draw);
-      stepAside();
+      spread.clear();
+      for (let again = true; again;) {
+        setOffsets();
+        setTracks();
+        routes.forEach(draw);
+        stepAside();
+        again = false;
+        for (const [gap, tracks] of rooms) {
+          const lines = tracks.flat();
+          if (!spread.has(gap) && lines.some((a, i) => lines.slice(i + 1).some((b) => beside(a, b)))) [again] = [true, spread.add(gap)];
+        }
+      }
     };
     const cost = () => {
       let c = 0;
@@ -834,7 +877,8 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         c += 50 * hits(routes[i].points, routes[i].s, routes[i].t);
         for (let j = i + 1; j < routes.length; j++) {
           const m = meet(routes[i].points, routes[j].points);
-          c += 10 * m.crossings + 8 * m.overlaps;
+          // A crossing beside a turn costs less than a crossing: one is never added to move another off a turn.
+          c += 10 * m.crossings + 8 * m.overlaps + (beside(routes[i], routes[j]) ? 6 : 0);
         }
       }
       return c;
@@ -867,23 +911,49 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     // Trying every order is only affordable for a few lines on a side, or a few tracks in a room; four makes
     // twenty-four orders. What can be reordered: the lines on one side of a box, and the tracks of one room.
     const few = 4, passes = 3;
-    /** @type {[Map<any, any[]>, any][]} */
-    const reorderable = [...[...groups.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([groups, k])), ...[...rooms.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([rooms, k]))];
-    for (let pass = 0, better = true; pass < passes && better; pass++) {
-      better = false;
-      for (const [map, key] of reorderable) {
-        const list = map.get(key) ?? [];
-        if (list.length < 2 || list.length > few) continue;
-        let best = cost(), keep = [...list];
-        for (const o of orders(list)) {
-          map.set(key, o);
+    const reorder = () => {
+      /** @type {[Map<any, any[]>, any][]} */
+      const reorderable = [...[...groups.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([groups, k])), ...[...rooms.keys()].map((k) => /** @type {[Map<any, any[]>, any]} */ ([rooms, k]))];
+      for (let pass = 0, better = true; pass < passes && better; pass++) {
+        better = false;
+        for (const [map, key] of reorderable) {
+          const list = map.get(key) ?? [];
+          if (list.length < 2 || list.length > few) continue;
+          let best = cost(), keep = [...list];
+          for (const o of orders(list)) {
+            map.set(key, o);
+            build();
+            const c = cost();
+            if (c < best) [best, keep, better] = [c, o, true];
+          }
+          map.set(key, keep);
           build();
-          const c = cost();
-          if (c < best) [best, keep, better] = [c, o, true];
         }
-        map.set(key, keep);
-        build();
       }
+    };
+    reorder();
+    // A line that still crosses another beside a turn tries going down the gap beside the box it goes to, and
+    // into its side, so that it crosses in the gap. Kept only when that costs less.
+    // Two lines on one path cost less than a crossing, but break a rule a crossing does not: none may be added.
+    const shared = () => routes.reduce((sum, a, i) => sum + routes.slice(i + 1).reduce((n, b) => n + meet(a.points, b.points).overlaps, 0), 0);
+    for (const r of routes.filter((x) => x.shape === 'VHV')) {
+      const toward = Math.sign(r.s.x - r.t.x);
+      if (!toward || !routes.some((o) => o !== r && beside(r, o))) continue;
+      const before = cost(), along = shared(), was = { shape: r.shape, tSide: r.tSide, cx: r.cx };
+      // The middle of the gap between the box and the one beside it on the side the line comes from.
+      const next = all.filter((n) => n !== r.t && n.rank === r.t.rank && Math.sign(n.x - r.t.x) === toward).sort((a, b) => Math.abs(a.x - r.t.x) - Math.abs(b.x - r.t.x))[0];
+      const edge = r.t.x + toward * r.t.w / 2;
+      Object.assign(r, { shape: 'VHVH', tSide: toward > 0 ? 'right' : 'left', cx: next ? (edge + next.x - toward * next.w / 2) / 2 : edge + toward * laneGap / 2 });
+      regroup();
+      setRooms();
+      build();
+      reorder();
+      if (cost() < before && shared() <= along) continue;
+      Object.assign(r, was);
+      regroup();
+      setRooms();
+      build();
+      reorder();
     }
     return { nodes, all, routes, cost: cost() };
   };

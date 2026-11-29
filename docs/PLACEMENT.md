@@ -78,6 +78,14 @@ linked to the same two boxes of another (`A & B --> C & D`) have two lines that 
 however the boxes are ordered. One crossing is allowed for each such four, and no more: `A & B & C --> D & E`
 holds three. The check says so: "1 crossing, which this diagram cannot be drawn without".
 
+Where two lines cross, each runs straight for 16px either side of the crossing (`measure.crossClear`): a turn's
+round takes 8, and as much again of straight line lets the two be seen to pass. Beside a turn, a crossing reads as
+one line turning into the other. Two lines that swap sides would cross at the foot of one where the other turns
+off its track, so the one that would cross there runs down the gap beside the box it goes to and into its side
+instead, and the two cross in the middle of that gap. Their tracks are 16px apart, not 12.
+
+- **Fail:** in `A & B --> C & D`, Bill's line comes down 2px past the turn of Pick's: "A-D and B-C cross 10px
+  from where a line turns".
 - **What to do when it fails:** the flow is too tangled for one picture. Split it into two diagrams, or name a
   different main path.
 

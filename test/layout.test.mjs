@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { parse } from '../skills/merlive/scripts/parse.mjs';
-import { hitsBox, layout, measure, meet, wrap } from '../skills/merlive/scripts/layout.mjs';
+import { crossingsOf, hitsBox, layout, measure, meet, wrap } from '../skills/merlive/scripts/layout.mjs';
 import { builtIn } from '../skills/merlive/scripts/design.mjs';
 import { score } from '../skills/merlive/scripts/score.mjs';
 
@@ -206,11 +206,31 @@ describe('layout: two boxes that each lead to the same two', () => {
     assert.deepEqual(pairs('flowchart TD\nS --> A & B\nA & B --> C & D\nC & D --> E'), { crossings: 1, overlaps: 0 });
   });
 
-  it('keeps a line that steps aside on the side of the box it enters', () => {
-    const lay = layout(parse(swap));
-    for (const e of Object.values(lay.edges)) {
-      const end = e.points[e.points.length - 1], to = lay.nodes[e.id.split('-')[1]];
-      assert.ok(Math.abs(end.x - to.x) < to.w / 2 - 8, `${e.id} enters ${Math.abs(end.x - to.x)} from the middle of a box ${to.w} wide`);
+  it('keeps every line that enters a box clear of its corners', () => {
+    for (const src of [swap, swap.replace('TD', 'LR')]) {
+      const lay = layout(parse(src));
+      for (const e of Object.values(lay.edges)) {
+        const end = e.points[e.points.length - 1], to = lay.nodes[e.id.split('-')[1]];
+        // Through the top or the bottom, it is clear of the corners across; through a side, up and down.
+        const onTop = Math.abs(Math.abs(end.y - to.y) - to.h / 2) < 1;
+        const [off, half] = onTop ? [Math.abs(end.x - to.x), to.w / 2] : [Math.abs(end.y - to.y), to.h / 2];
+        assert.ok(off < half - 8, `${e.id} enters ${off} from the middle of a side ${2 * half} long`);
+      }
+    }
+  });
+
+  // Beside a turn, a crossing reads as one line turning into the other: each runs on straight either side of it.
+  it('crosses the two lines clear of where either turns, top to bottom, left to right and further down a flow', () => {
+    for (const src of [swap, swap.replace('TD', 'LR'), 'flowchart TD\nS --> A & B\nA & B --> C & D\nC & D --> E']) {
+      const edges = Object.values(layout(parse(src)).edges);
+      let seen = 0;
+      edges.forEach((a, i) => edges.slice(i + 1).forEach((b) => {
+        for (const c of crossingsOf(a.points, b.points)) {
+          seen++;
+          assert.ok(c.clear >= measure.crossClear, `${src.split('\n')[0]}: ${a.id} and ${b.id} cross ${c.clear}px from a turn`);
+        }
+      }));
+      assert.equal(seen, 1, src);
     }
   });
 });

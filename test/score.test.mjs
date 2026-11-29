@@ -164,12 +164,23 @@ describe('score: a broken rule is named, with where', () => {
     assert.equal(forced('D --> A & B\nC --> A & B'), 1, 'whichever way the links point');
   });
 
+  it('P4 refuses a crossing beside a turn, and says how near', () => {
+    const { model, lay } = check('flowchart TD\nA[Web order] & B[Phone order] --> C[Pick] & D[Bill]');
+    // Below the picture, so the lines meet nothing else: one turns down, the other crosses it 6px under the turn.
+    const y = lay.height + 100;
+    lay.edges['A-D'].points = [{ x: 0, y }, { x: 100, y }, { x: 100, y: y + 100 }];
+    lay.edges['B-C'].points = [{ x: 40, y: y + 6 }, { x: 300, y: y + 6 }];
+    const p4 = score(model, lay, builtIn).checks.find((c) => c.id === 'P4');
+    assert.equal(p4?.ok, false);
+    assert.equal(p4?.detail, `A-D and B-C cross 6px from where a line turns; a crossing is ${measure.crossClear}px clear of a turn, so it reads as two lines passing`);
+  });
+
   it('P4 still refuses a crossing the diagram does not force, and says how many it does', () => {
     const { model, lay } = check('flowchart TD\nA[Web order] & B[Phone order] --> C[Pick] & D[Bill]');
     lay.edges['A-C'].points = [{ x: 0, y: (lay.nodes.A.y + lay.nodes.C.y) / 2 }, { x: 900, y: (lay.nodes.A.y + lay.nodes.C.y) / 2 }];
     const p4 = score(model, lay, builtIn).checks.find((c) => c.id === 'P4');
     assert.equal(p4?.ok, false);
-    assert.match(p4?.detail ?? '', /^\d+ crossings; 4 links allow 0, and the diagram forces 1 more$/);
+    assert.match(p4?.detail ?? '', /^\d+ crossings; 4 links allow 0, and the diagram forces 1 more(;|$)/);
   });
 
   it('P6 when a label needs too many lines, or holds a word too long for any box', () => {

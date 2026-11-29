@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.5.9 (unreleased)
+## 0.5.10 (unreleased)
+
+- **Two lines that swap sides cross clear of their turns**: in `A & B --> C & D` the crossing the diagram forces
+  sat a few pixels past where both lines turned, so it read as one line turning into the other. A crossing now
+  keeps 16px from any turn of either line (P4): the line that would cross beside a turn runs down the gap beside
+  the box it goes to and into its side, so the two cross in the middle of that gap. Left to right, the line that
+  stepped aside no longer enters its box at the corner.
+
+## 0.5.9 (2026-11-29)
 
 - **A sequence's coloured highlights and groups keep their colours, in the project's own**: `rect rgb(191, 223,
   255)` and `box Aqua Buying` were both drawn in the design's grey tint, so highlights an author told apart by
