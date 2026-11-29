@@ -14,6 +14,7 @@ import { page, picture } from '../lib/render.mjs';
 import { layoutSequence, scoreSequence } from '../lib/sequence.mjs';
 import { sequencePage, sequencePicture } from '../lib/sequence-render.mjs';
 import { designOf, readingOf } from '../lib/site.mjs';
+import { sites } from './sites.mjs';
 
 // What the page is held to, named once.
 const tried = {
@@ -133,7 +134,7 @@ source.addEventListener('input', () => {
   timer = setTimeout(both, tried.wait);
 });
 theme.addEventListener('change', theirOwn);
-designPick.addEventListener('change', both);
+
 // Only the drag moves Mermaid's drawing to another box: between a page and a picture it is left alone, so
 // Mermaid is not asked to draw the same thing again.
 let shown = view.value;
@@ -192,21 +193,36 @@ at('save-page').addEventListener('click', () => saved(last.page, 'text/html', 'd
 at('save-picture').addEventListener('click', () => saved(last.picture, 'image/svg+xml', 'diagram.svg'));
 
 // In your own colours: the stylesheet pasted is read by the script setup reads a site with, and what it says is shown.
-at('read').addEventListener('click', () => {
-  const reading = at('reading');
-  reading.replaceChildren();
+/** A stylesheet read as setup reads a site: the design made from it, and what was found, changed and made, said in `into`. */
+function read(/** @type {string} */ css, /** @type {string} */ name, /** @type {string} */ from, /** @type {HTMLElement} */ into) {
+  into.replaceChildren();
   try {
-    const made = designOf(readingOf([at('sheet').value]), { name: 'your', from: 'the stylesheet you pasted' });
-    for (const [label, lines] of [['found', made.said.found], ['changed', made.said.changed], ['made by Merlive', made.said.made]]) for (const line of lines) reading.append(el('p', `${label}: ${line}`));
-    if (!made.file.light) return;
-    designs.yours = designFrom(made.file);
-    designPick.querySelector('[value="yours"]').disabled = false;
-    designPick.value = 'yours';
-    ours();
+    const made = designOf(readingOf([css]), { name, from });
+    into.append(el('p', `read ${from}`));
+    for (const [label, lines] of [['found', made.said.found], ['changed', made.said.changed], ['made by Merlive', made.said.made]]) for (const line of lines) into.append(el('p', `${label}: ${line}`));
+    return made.file.light ? designFrom(made.file) : null;
   } catch (e) {
-    reading.append(el('p', `Those colours could not be used: ${/** @type {Error} */ (e).message}`));
+    into.append(el('p', `Those colours could not be used: ${/** @type {Error} */ (e).message}`));
+    return null;
   }
+}
+at('read').addEventListener('click', () => {
+  designs.yours = read(at('sheet').value, 'your', 'the stylesheet you pasted', at('reading'));
+  if (!designs.yours) return;
+  designPick.querySelector('[value="yours"]').disabled = false;
+  designPick.value = 'yours';
+  at('design-said').replaceChildren();
+  ours();
 });
+// An example site is read when it is picked, and its stylesheet put where a reader can change it and read it again.
+designPick.addEventListener('change', () => {
+  const site = sites.find((s) => s.id === designPick.value), said = at('design-said');
+  said.replaceChildren();
+  if (!site) return;
+  designs[site.id] = read(site.css, site.id, `${site.name.toLowerCase()}’s stylesheet`, said);
+  at('sheet').value = site.css;
+});
+designPick.addEventListener('change', both);
 
 // What the address asks for: a sample of the library, or a diagram somebody shared. Else the example in the box.
 const asked = new URLSearchParams(location.hash.slice(1));

@@ -5,7 +5,6 @@
 // of looking a reader chooses, beside "side by side", and the choice is kept for the next page.
 
 const kept = 'merlive-view'; // where the choice is kept, in this browser only
-const room = 26; // px a pane keeps round its picture: its padding and its edge, both sides
 const ways = { side: 'Side by side', drag: 'Drag between' };
 
 const el = (/** @type {string} */ tag, cls = '', text = '') => {
@@ -79,10 +78,9 @@ export function compare(pair) {
 /** Every pair on the page looked at one way, and the buttons that say which. */
 function look(/** @type {string} */ way, keep = false) {
   for (const pair of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.pair:not([data-fixed])'))) {
+    // Dragged, the box is the whole width of the page, each drawing in the middle of it: the handle starts
+    // down the middle of both.
     pair.dataset.view = way;
-    // Dragged, the box is as wide as the wider drawing and no wider, so the handle crosses pictures, not page.
-    const widest = Math.max(0, ...[...pair.querySelectorAll('img')].map((i) => Number(i.getAttribute('width'))));
-    pair.style.maxWidth = way === 'drag' && widest ? `${widest + room}px` : '';
   }
   for (const b of document.querySelectorAll('[data-way]')) b.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (b).dataset.way === way));
   if (!keep) return;

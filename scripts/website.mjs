@@ -22,6 +22,7 @@ import { layoutSequence, scoreSequence } from '../skills/merlive/scripts/sequenc
 import { sequencePage, sequencePicture } from '../skills/merlive/scripts/sequence-render.mjs';
 import { help, version } from '../skills/merlive/scripts/merlive.mjs';
 import { drawer } from '../site/assets/draw.mjs';
+import { sites } from '../site/assets/sites.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -579,7 +580,7 @@ ${shelves.map((s) => `<li><a href="/library/${s.list}"><b>${esc(s.title)}</b><sp
 <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(example.source)}</textarea>
 <div class="try-row"><button type="button" class="button" id="share">Copy a link to this diagram</button><span class="said" id="shared" aria-live="polite"></span></div>
 <details class="more" id="colours"><summary>In your own colours</summary>
-<p class="said">Merlive has no themes to pick from. It reads the colours of the site your diagrams sit on. Paste that site’s stylesheet, or only the part that sets its colours, and it will say what it found, what it had to change, and what it made.</p>
+<p class="said">Merlive has no themes to pick from. It reads the colours of the site your diagrams sit on. Paste that site’s stylesheet, or only the part that sets its colours, and it will say what it found, what it had to change, and what it made. The five example sites in the Colours list are read the same way: pick one and its stylesheet is put here, to change and read again.</p>
 <label for="sheet" class="visually-hidden">Your site’s stylesheet</label>
 <textarea id="sheet" spellcheck="false" placeholder=":root { --bg: #fdfcf8; --text: #1b1b1f; --accent: #0a5cc2; }&#10;body { background: var(--bg); color: var(--text); font-family: Inter, sans-serif; }"></textarea>
 <div class="try-row"><button type="button" class="button" id="read">Read these colours</button></div>
@@ -591,11 +592,12 @@ ${shelves.map((s) => `<li><a href="/library/${s.list}"><b>${esc(s.title)}</b><sp
 <figure><figcaption>Mermaid <span>${esc(web.mermaid)}</span><label>Theme <select id="theme"><option value="">as it comes</option><option>default</option><option>neutral</option><option>dark</option><option>forest</option><option>base</option><option>neo</option><option>redux</option></select></label></figcaption>
 <div class="pane theirs" id="theirs" aria-live="polite"></div>
 <p class="said" id="theirs-said">A theme changes the colours. Change it, and see that every box stays where it was.</p></figure>
-<figure class="ours"><figcaption>Merlive <span>${esc(version)}</span><label>Colours <select id="design"><option value="own">Merlive’s own</option><option value="site">This site’s</option><option value="yours" disabled>Yours</option></select></label><label>As <select id="view"><option value="page">a live page</option><option value="picture">a still picture</option><option value="drag">a drag between the two</option></select></label></figcaption>
+<figure class="ours"><figcaption>Merlive <span>${esc(version)}</span><label>Colours <select id="design"><option value="own">Merlive’s own</option><option value="site">This site’s</option><optgroup label="Read from an example site">${sites.map((s) => pick(s.id, s.name)).join('')}</optgroup><option value="yours" disabled>Yours</option></select></label><label>As <select id="view"><option value="page">a live page</option><option value="picture">a still picture</option><option value="drag">a drag between the two</option></select></label></figcaption>
 <iframe id="live" title="Your diagram, as the live page Merlive writes" sandbox="allow-scripts"></iframe>
 <div class="pane" id="still" hidden><img id="still-img" alt="Your diagram, as the still picture Merlive writes"></div>
 <p class="none" id="ours-none" hidden></p>
 <div><p class="said" id="ours-said" aria-live="polite"></p>
+<div class="said" id="design-said" aria-live="polite"></div>
 <div class="try-row" id="save" style="margin-top:10px"><button type="button" class="button" id="save-page">Save the page</button><button type="button" class="button" id="save-picture">Save the picture</button></div>
 </div></figure>
 </div>

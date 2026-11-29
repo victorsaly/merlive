@@ -529,6 +529,9 @@ input {
 .cmp {
   display: none;
 }
+.pair[data-view='drag'] .handle {
+  display: flex;
+}
 .pair[data-view='drag'] {
   grid-template-columns: 1fr;
   position: relative;
@@ -559,7 +562,6 @@ input {
   clip-path: inset(0 0 0 var(--pos));
 }
 .pair[data-view='drag'] .handle {
-  display: block;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -569,13 +571,17 @@ input {
   background: #000;
   outline: 1px solid #fff;
   pointer-events: none;
+  align-items: center;
 }
 .grip {
+  /* Half-way down the drawings, and held on the screen while a tall pair is scrolled past. */
   position: sticky;
-  top: calc(50vh - 22px);
+  top: 30vh;
+  bottom: 30vh;
+  flex: none;
   width: 44px;
   height: 44px;
-  margin: 40vh 0 0 -20.5px;
+  margin-left: -20.5px;
   display: grid;
   place-items: center;
   background: var(--mark);
@@ -588,7 +594,6 @@ input {
   touch-action: none;
 }
 .pair[data-view='drag'] + .cmp {
-  max-width: 46rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
