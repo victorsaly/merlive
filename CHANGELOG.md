@@ -19,6 +19,15 @@
   pictures, the comparison page, and the pair the README opens on. Mermaid now draws lines at right angles, so
   what is said of its drawings says so.
 - The skill itself draws nothing differently.
+## 0.5.11 (2026-11-29)
+
+- **Three boxes that each lead to the same three are drawn**: `A & B & C --> D & E & F` was refused, its nine
+  forced crossings squeezed so close that one sat beside a turn. It is now drawn as three over three, as Mermaid
+  draws it, top to bottom in three lanes. The room between two rows is made wider where lines that cross need it,
+  a box and the box under it share the places their lines leave and enter by, and the order of lines in a room is
+  the one that crosses least. Left to right it is drawn too, though wider, its rows not lined up.
+- `A & B --> C & D` top to bottom crosses clear of its turns with both lines going into the tops of their boxes,
+  no longer round the side of one.
 
 ## 0.5.10 (2026-11-29)
 

@@ -35,7 +35,9 @@ The main path is also drawn heavier than what branches off it, so the eye takes 
 Off the main path, a box has a side. What leaves the main path (a branch, a loop) goes to one side of it; what
 feeds it (a box nothing leads to, that comes in part-way) comes in from the other, one step before what it feeds.
 So a line coming in never has to cross a line going out. A box takes another free place only when that costs less
-in crossings, and the lanes it leaves empty are closed up.
+in crossings, and the lanes it leaves empty are closed up. A lane more than the fullest row needs costs more than a
+crossing: rows whose boxes stand apart, or shifted one against the next, read as no grid at all, so three over three
+is drawn in three lanes with one more crossing than it forces, which nine links allow.
 
 ## P2. Boxes are one size, on a grid, with room between them
 
@@ -80,9 +82,12 @@ holds three. The check says so: "1 crossing, which this diagram cannot be drawn 
 
 Where two lines cross, each runs straight for 16px either side of the crossing (`measure.crossClear`): a turn's
 round takes 8, and as much again of straight line lets the two be seen to pass. Beside a turn, a crossing reads as
-one line turning into the other. Two lines that swap sides would cross at the foot of one where the other turns
-off its track, so the one that would cross there runs down the gap beside the box it goes to and into its side
-instead, and the two cross in the middle of that gap. Their tracks are 16px apart, not 12.
+one line turning into the other. Two lines that swap sides cross at the foot of one where the other turns off its
+track, as far from that turn as their places on the box are apart: a box and the one under it share their places
+(P5), which puts them far enough apart. Where they cannot be, as on the short side of a box left to right, the line
+that would cross there runs down the gap beside the box it goes to and into its side instead, and the two cross
+in the middle of that gap. Tracks whose lines cross are 16px apart, not 12, and a room with more of them than it
+holds so far apart is made wider for them.
 
 - **Fail:** in `A & B --> C & D`, Bill's line comes down 2px past the turn of Pick's: "A-D and B-C cross 10px
   from where a line turns".
@@ -94,8 +99,10 @@ instead, and the two cross in the middle of that gap. Their tracks are 16px apar
 Each line has a port of its own on the side of a box it leaves or enters, and lines that go round the outside
 each have a channel of their own, on whichever side crosses less. A straight line keeps the middle of its side.
 
-A box and the box under it have their ports at the same places. Where a line leaving the one and a line entering
-the other would lie on each other in the room between them, the line entering steps aside by half a port.
+A box and the box under it have their ports at the same places. Where lines leave the one and enter the other on
+the same half, they share that half's places, each its own, in the order that crosses least, so none lies on
+another and none crosses another beside its turn. Anywhere else a line entering that would lie on one leaving
+steps aside by half a port.
 
 A group's frame is a line too. A link may cross it, going in or out, but never run along it: a link that ran
 along the top of a frame would read as part of the frame. Where a link runs along the gap beside a box in a

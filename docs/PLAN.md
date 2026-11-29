@@ -229,6 +229,31 @@ taste are under "Waiting on Victor".
   on. A bar is not a way in for it now; the other line of the two takes the gap, and with both ends bars the
   lines already cross clear, a bar being thin.
 
+**0.5.11** (29 November 2026), pull request 23 from the branch `fix-0.5.11`:
+- three to three (`A & B & C --> D & E & F`) is drawn, top to bottom as three over three. Victor chose this over
+  keeping it refused or drawing it spread out. What it took, each a general change:
+  - a room is made wider where its tracks' lines cross and it cannot hold them 16px apart (`grown`, `short` in
+    layout.mjs), and every placement tried is costed so (`settle` settles again once grown): costed squeezed, a
+    compact placement lost for crossings beside turns that only the squeezing made;
+  - a box and the box under it share the places on a half where lines leave the one and enter the other, each
+    its own (`regroup`), where they had stepped aside half a port, 10px, onto the turn of a line leaving;
+  - once the boxes are placed, each order of a side's lines is costed with every room's tracks in their cheapest
+    order (`cheapest`, exact over sets of tracks: two lines of a room cross or not by which track is above), up
+    to ten tracks; more than four lines on a side, or ten tracks, try each two side by side swapped;
+  - a crossing beside a turn costs 12 in placement, more than a crossing: it breaks P4 as surely as one too
+    many, and a diagram has one in eight links to spare (0.5.10 had it at 6, so none was ever added);
+  - in the lane search a lane past the fullest row costs 12 (`weights.lane`), so rows line up: three over three
+    is three lanes with ten crossings, not four or five with nine. `class-relations` and `architecture-whole`
+    keep a lane more, for a side and for a line: those cost more than a lane.
+- found by an exhaustive search before building it: placed C B A over F E D, with each order of ports and its
+  best tracks, there are 96 drawings with ten crossings and none beside a turn, and none with nine.
+- the cheapest track order is not used while boxes are moved: `requirement-relationships` then put five lines on
+  one half of a box's top, 8px apart, which nothing prices yet (see Next).
+- four corpus pictures changed: `link-and-both` (both lines into tops again: shared places keep the crossing
+  clear without the gap route, which is kept for left to right), `requirement-relationships` (two boxes of the
+  top row swap), `class-relations` and its reversed twin (ports a few pixels over).
+- three to three takes about 2 seconds to place (it took 1.5 on main, and was refused).
+
 **0.6.0** (not released yet), the pull request from the branch `site`: a site of Merlive's own, for
 merlive.victorsaly.com, made from the repository by `scripts/website.mjs` with nothing installed. Victor asked for
 a page that draws Mermaid both ways, a library of every before and after, docs as full as Mermaid's own, and a
@@ -300,8 +325,10 @@ drag between the two drawings as Cloisto has.
 ## Next, in this order
 
 1. **Where Mermaid still reads better**, from the comparison page:
-   - three to three (`A & B & C --> D & E & F`) is refused: of the ten crossings placement finds, nine forced
-     and one allowed, one sits beside a turn;
+   - three to three left to right is drawn in five lanes, its rows apart and shifted: a box's side there is 60px,
+     too short to keep four lines' places 16px apart, so a compact grid has crossings beside turns;
+   - lines crowded on one side of a box (five on half a top, 8px apart, less than an arrowhead) are not priced
+     or checked: placement could choose them;
    - of the 53 newer `@{ shape }` names, 32 are drawn as themselves; the 21 that are boxes are mostly drawings
      (a cloud, a bolt, a person, braces, a folder) rather than outlines, and the hourglass, whose words would sit
      in its pinch.

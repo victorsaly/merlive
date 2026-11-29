@@ -119,7 +119,7 @@ describe('layout: lines', () => {
         for (let i = 1; i < mine.length; i++) assert.equal(hitsBox([mine[i - 1], mine[i]], n, 0), false, `${e.id} through ${n.id}`);
       }
     }
-    for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) assert.deepEqual(meet(edges[i].points, edges[j].points), { crossings: 0, overlaps: 0 }, `${edges[i].id} and ${edges[j].id}`);
+    for (let i = 0; i < edges.length; i++) for (let j = i + 1; j < edges.length; j++) assert.deepEqual(meet(edges[i].points, edges[j].points), { crossings: 0, overlaps: 0, beside: false }, `${edges[i].id} and ${edges[j].id}`);
   });
 
   it('mark the links that close a loop', () => {
@@ -236,6 +236,32 @@ describe('layout: two boxes that each lead to the same two', () => {
     }
   });
 
+  // Three to three forces nine crossings. Their tracks share one room, too many for it at 16px apart, so the room
+  // is made as wide as they need: squeezed, two of them crossed 8px from a turn.
+  it('draws three to three with the nine crossings it forces, each clear of a turn, and passes', () => {
+    for (const dir of ['TD', 'LR']) {
+      const model = parse(`flowchart ${dir}\nA & B & C --> D & E & F`), lay = layout(model);
+      const edges = Object.values(lay.edges);
+      let seen = 0;
+      edges.forEach((a, i) => edges.slice(i + 1).forEach((b) => {
+        for (const c of crossingsOf(a.points, b.points)) {
+          seen++;
+          assert.ok(c.clear >= measure.crossClear, `${dir}: ${a.id} and ${b.id} cross ${c.clear}px from a turn`);
+        }
+      }));
+      assert.ok(seen <= 10, `${dir}: ${seen} crossings`);
+      assert.deepEqual(score(model, lay, builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), [], dir);
+    }
+  });
+
+  // Rows whose boxes stand apart, or shifted one against the next, read as no grid: one more crossing, within
+  // what nine links allow, is the better price for three lanes.
+  it('draws three to three top to bottom in three lanes, one row over the other', () => {
+    const lay = layout(parse('flowchart TD\nA & B & C --> D & E & F'));
+    const lanes = (/** @type {string[]} */ ids) => ids.map((id) => lay.nodes[id].x).sort((a, b) => a - b);
+    assert.deepEqual(lanes(['A', 'B', 'C']), lanes(['D', 'E', 'F']));
+  });
+
   // Beside a turn, a crossing reads as one line turning into the other: each runs on straight either side of it.
   it('crosses the two lines clear of where either turns, top to bottom, left to right and further down a flow', () => {
     for (const src of [swap, swap.replace('TD', 'LR'), 'flowchart TD\nS --> A & B\nA & B --> C & D\nC & D --> E']) {
@@ -303,7 +329,7 @@ describe('layout: a link from a box to itself', () => {
       const far = Math.max(...loop.points.map((p) => Math.max(Math.abs(p.x - b.x) - b.w / 2, Math.abs(p.y - b.y) - b.h / 2)));
       assert.ok(far >= 10 && far <= 24, `it goes ${far}px out from its box`);
       for (const n of Object.values(lay.nodes)) if (n.id !== 'B') for (const seg of loop.points.slice(1).map((p, i) => /** @type {[{x:number,y:number},{x:number,y:number}]} */ ([loop.points[i], p]))) assert.ok(!hitsBox(seg, n), `through ${n.id}`);
-      for (const e of Object.values(lay.edges)) if (e.id !== 'B-B') assert.deepEqual(meet(loop.points, e.points), { crossings: 0, overlaps: 0 }, e.id);
+      for (const e of Object.values(lay.edges)) if (e.id !== 'B-B') assert.deepEqual(meet(loop.points, e.points), { crossings: 0, overlaps: 0, beside: false }, e.id);
       assert.ok(loop.label && loop.label.text === 'try again');
     }
   });
