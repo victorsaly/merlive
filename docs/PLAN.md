@@ -198,7 +198,7 @@ taste are under "Waiting on Victor".
   note's words alone. Five bars on Alice put a note left of Bob 24px into the fifth. The step now makes room for
   the bars a note faces either side of it (`stacked`, `toRight`, `toLeft`), beside, over one and over two.
 
-**0.5.9** (not released yet), the pull request from the branch `fix-0.5.9`:
+**0.5.9** (29 November 2026), pull request 20 from the branch `fix-0.5.9`:
 - a sequence's `rect` and `box` keep the colour their author gave them, drawn in the design's own: the reader keeps
   it as hex (`colourOf`, any CSS colour, its names from a browser's own values), `huesFor` in design.mjs gives
   each the design's kind nearest in CIELAB hue, a different one for each while there are kinds to spare, and none
@@ -213,6 +213,21 @@ taste are under "Waiting on Victor".
   over another, the built-in's lines fell to 2.3 to 1 three deep, so a coloured fill is whole, not added up, and
   0.1 became 0.08: one inside another, a plain inside a coloured, still passes; three deep over the darkest kinds
   does not, and is said.
+
+**0.5.10** (not released yet), the pull request from the branch `fix-0.5.10`:
+- a crossing is clear of every turn (P4, `measure.crossClear`, 16px from a turn of either line, measured by
+  `crossingsOf` in layout.mjs). In `A & B --> C & D` the forced crossing had sat 2px past one line's turn and 4px
+  past the other's. Across the flow, the two lines' columns are a box's own ports apart, which a 60px side left to
+  right cannot make 16, so moving the port further aside was not the fix: the line that crosses beside a turn
+  tries a route of its own (`VHVH`): along, across in its room, down the gap beside the box it goes to and into
+  its side, kept when it costs less and lays no line along another. The two then cross in the middle of the gap,
+  as Mermaid's do. A room whose lines cross has its tracks 16px apart, not 12, and a crossing beside a turn costs
+  6 in placement, less than a crossing, so none is added to move another. One corpus picture changed
+  (`link-and-both`); left to right, the line that stepped aside had entered Bill at its corner, and no longer does.
+  Three to three is still refused: it now finds ten crossings, which it is allowed, but one beside a turn.
+- from review: the gap route went into a fork's or a join's bar at its end, which only its broad face may be met
+  on. A bar is not a way in for it now; the other line of the two takes the gap, and with both ends bars the
+  lines already cross clear, a bar being thin.
 
 ## Waiting on Victor
 
@@ -255,8 +270,8 @@ taste are under "Waiting on Victor".
 ## Next, in this order
 
 1. **Where Mermaid still reads better**, from the comparison page:
-   - `A & B --> C & D`: the crossing sits beside a bend; three to three is refused (it forces nine crossings and
-     placement finds eleven);
+   - three to three (`A & B & C --> D & E & F`) is refused: of the ten crossings placement finds, nine forced
+     and one allowed, one sits beside a turn;
    - of the 53 newer `@{ shape }` names, 32 are drawn as themselves; the 21 that are boxes are mostly drawings
      (a cloud, a bolt, a person, braces, a folder) rather than outlines, and the hourglass, whose words would sit
      in its pinch.

@@ -3,7 +3,7 @@ name: merlive
 description: Turns the Mermaid flowcharts and state, class, entity, requirement, C4, architecture, block and sequence diagrams in a Markdown file into well placed, live diagrams, one self-contained HTML page (or a still SVG) each, in the project's own colours, which it reads from the project's site by itself, with the main path straight, boxes of one size, and steps a reader can walk through. The Mermaid stays the source and is not changed. Use when asked to make a Mermaid diagram live, interactive, better looking or better laid out, to "merlive" a document, to add a walkthrough to a flowchart, or to set the look of a project's diagrams. Load it before planning the diagrams, even when asked not to run anything yet.
 license: MIT
 metadata:
-  version: 0.5.9
+  version: 0.5.10
   homepage: https://github.com/victorsaly/merlive
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/*)
 ---
@@ -62,7 +62,7 @@ Mermaid, with the person's agreement:
 |---|---|
 | P6 words do not fit | Shorten the label; put the detail in a `%% note` |
 | P7 a link's words squeezed into a column | Shorten the words on the link; the detail can go in a `%% note` on a box |
-| P4 too many crossings | Name the main path with `%% main:`, or split the diagram in two |
+| P4 too many crossings, or one beside a turn | Name the main path with `%% main:`, or split the diagram in two |
 | S7 a name or words too long (a sequence diagram) | Give the participant a shorter name with `as`; break a message with `<br/>` |
 | P3 a line through a box | Name the main path with `%% main:` so the box in the way moves aside |
 | D1 contrast | Change the colour the message names, in the design file |
