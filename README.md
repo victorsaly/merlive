@@ -4,7 +4,7 @@
 <table align="center">
   <tr><th>Mermaid</th><th>Merlive</th></tr>
   <tr>
-    <td align="center"><img src="examples/diagrams/order-approval-1.mermaid.png" alt="A purchase order approval flow as Mermaid draws it: diamonds twice the size of the boxes, a main path that wanders from side to side, and long curved lines to and from Revise order" width="330" /></td>
+    <td align="center"><img src="examples/diagrams/order-approval-1.mermaid.png" alt="A purchase order approval flow as Mermaid draws it: diamonds twice the size of the boxes, a main path that wanders from side to side, and a line from Revise order that climbs the whole height of the diagram" width="330" /></td>
     <td align="center"><img src="examples/diagrams/order-approval-1.svg" alt="The same flow drawn by Merlive: the main path in one straight line, boxes of one size, and the way back to Revise order going round to one side" width="330" /></td>
   </tr>
 </table>
@@ -16,7 +16,9 @@ main path straight, boxes of one size, lines that go round boxes), checks those 
 self-contained page per flowchart, in your own design, that readers can step through.</p>
 
 <p align="center">
-  <a href="https://skills.victorsaly.com/merlive"><strong>See it at work</strong></a> &nbsp;·&nbsp;
+  <a href="https://merlive.victorsaly.com/try"><strong>Try it with yours</strong></a> &nbsp;·&nbsp;
+  <a href="https://merlive.victorsaly.com/library"><strong>The library</strong></a> &nbsp;·&nbsp;
+  <a href="https://merlive.victorsaly.com/docs"><strong>Docs</strong></a> &nbsp;·&nbsp;
   <a href="#start"><strong>Get started</strong></a> &nbsp;·&nbsp;
   <a href="#what-you-get"><strong>What you get</strong></a> &nbsp;·&nbsp;
   <a href="#in-the-mermaid"><strong>In the Mermaid</strong></a> &nbsp;·&nbsp;
@@ -26,7 +28,7 @@ self-contained page per flowchart, in your own design, that readers can step thr
 
 <p align="center">
   <a href="https://skills.sh"><img src="https://img.shields.io/badge/Agent_Skill-Claude_Code_%C2%B7_Codex_%C2%B7_Cursor_%C2%B7_OpenCode-000000?style=flat-square" alt="An Agent Skill, for Claude Code, Codex, Cursor and OpenCode" /></a>
-  <img src="https://img.shields.io/badge/version-0.5.9-000000?style=flat-square" alt="Version 0.5.9" />
+  <img src="https://img.shields.io/badge/version-0.6.0-000000?style=flat-square" alt="Version 0.6.0" />
   <a href="https://github.com/victorsaly/merlive/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/victorsaly/merlive/check.yml?branch=main&style=flat-square&label=check&color=000000" alt="Checks on main" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-000000?style=flat-square" alt="MIT licence" /></a>
 </p>
@@ -116,6 +118,7 @@ npm run check      # the tests, with coverage
 npm run examples   # draw the examples again
 npm run coverage   # run every sample in corpus/ and write docs/COVERAGE.md and corpus/compare.html again
 npm run compare    # draw Mermaid's side of corpus/compare.html again (needs mermaid-cli and Chrome)
+npm run site:serve # build merlive.victorsaly.com into site/dist and look at it on this machine
 ```
 
 In Visual Studio Code: open a Markdown file with a flowchart in it and press F5 to draw it ("Merlive: draw the

@@ -12,6 +12,9 @@
     "examples": "node skills/merlive/scripts/merlive.mjs examples/order-approval.md && node skills/merlive/scripts/merlive.mjs examples/order-approval.md --format svg",
     "coverage": "node scripts/coverage.mjs && node scripts/compare.mjs --page",
     "compare": "node scripts/compare.mjs",
+    "site": "node scripts/website.mjs",
+    "site:serve": "node scripts/website.mjs --serve",
+    "site:deploy": "node scripts/website.mjs && npx wrangler deploy --config site/wrangler.jsonc",
     "check": "npm run test:coverage"
   }
 }
