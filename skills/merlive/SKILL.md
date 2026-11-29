@@ -62,7 +62,7 @@ Mermaid, with the person's agreement:
 |---|---|
 | P6 words do not fit | Shorten the label; put the detail in a `%% note` |
 | P7 a link's words squeezed into a column | Shorten the words on the link; the detail can go in a `%% note` on a box |
-| P4 too many crossings | Name the main path with `%% main:`, or split the diagram in two |
+| P4 too many crossings, or one beside a turn | Name the main path with `%% main:`, or split the diagram in two |
 | S7 a name or words too long (a sequence diagram) | Give the participant a shorter name with `as`; break a message with `<br/>` |
 | P3 a line through a box | Name the main path with `%% main:` so the box in the way moves aside |
 | D1 contrast | Change the colour the message names, in the design file |
