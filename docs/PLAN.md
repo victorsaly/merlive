@@ -5,7 +5,7 @@ done, what is half done and how to finish it, what waits on Victor, and what was
 [ROADMAP.md](ROADMAP.md) is where Merlive is going; this is where it is. Change this page in the same pull
 request as the work it describes: a plan nobody keeps is worse than none.
 
-Last brought up to date: 28 November 2026, as 0.5.9 was begun.
+Last brought up to date: 29 November 2026, as 0.6.0, the site, was begun.
 
 ## Released
 
@@ -229,7 +229,7 @@ taste are under "Waiting on Victor".
   on. A bar is not a way in for it now; the other line of the two takes the gap, and with both ends bars the
   lines already cross clear, a bar being thin.
 
-**0.5.11** (not released yet), the pull request from the branch `fix-0.5.11`:
+**0.5.11** (29 November 2026), pull request 23 from the branch `fix-0.5.11`:
 - three to three (`A & B & C --> D & E & F`) is drawn, top to bottom as three over three. Victor chose this over
   keeping it refused or drawing it spread out. What it took, each a general change:
   - a room is made wider where its tracks' lines cross and it cannot hold them 16px apart (`grown`, `short` in
@@ -254,7 +254,37 @@ taste are under "Waiting on Victor".
   top row swap), `class-relations` and its reversed twin (ports a few pixels over).
 - three to three takes about 2 seconds to place (it took 1.5 on main, and was refused).
 
+**0.6.0** (not released yet), the pull request from the branch `site`: a site of Merlive's own, for
+merlive.victorsaly.com, made from the repository by `scripts/website.mjs` with nothing installed. Victor asked for
+a page that draws Mermaid both ways, a library of every before and after, docs as full as Mermaid's own, and a
+drag between the two drawings as Cloisto has.
+- **Try it** (`site/assets/try.mjs`) loads the skill's scripts as they are (all but the command are pure, so a
+  browser runs them) and Mermaid's own from jsDelivr, at the one release named in `web.mermaid`.
+  `site/assets/draw.mjs` is the command's deciding without its disk, and `test/website.test.mjs` holds its page and
+  picture to the command's, byte for byte. It is a second copy of about twenty lines of `run()` in merlive.mjs:
+  the command could use it too, which would make it one. Not done here, since another branch had merlive.mjs open.
+- **The docs** are the Markdown already here, shown, with six pages written for the site in `site/pages/`. Those
+  may ask for a section of another file (`::from`), so nothing is written twice. A kind's page is its section of
+  `reference.md` and its rows of the corpus.
+- **The library** is the corpus, both drawings of each sample. `corpus/compare.html` is still written, for working
+  on Merlive; the library is the same thing for readers.
+- **Mermaid's side was 11.16 and is now 12.4** (`npm run compare`, with mermaid-cli 12.2.0). Mermaid 12 draws
+  lines at right angles and boxes with a shadow, so "long curved lines" is no longer true of it and is no longer
+  said. A rhombus twice the size of the boxes, a main path that wanders and boxes of every size still are.
+- Found on the way, not fixed: setup takes an `inset` box-shadow for a shadow, so a flat site that draws a rule
+  with one gets `depth: soft` (this site's design was set to `flat` by hand; skills.victorsaly.com's was read
+  the same way). An inset shadow lifts nothing off the page: `readingOf` in site.mjs should pass it by.
+- What it does not have yet: a share card (the pages carry no `og:image`); a search over the docs; Mermaid's
+  other layout engine on Try it, to show what ELK changes and does not.
+
 ## Waiting on Victor
+
+- **Publishing the site.** `npm run site:deploy` builds it and deploys it with wrangler, which claims
+  merlive.victorsaly.com and makes its DNS record (`site/wrangler.jsonc`, as skills.victorsaly.com's does). It is
+  by hand, as that site's is. Look first: `npm run site:serve`.
+- **What the site says of other tools** (`site/pages/why.md`, "Beside the other ways to a better diagram") is
+  written from what the roadmap already said was borrowed, and from what each is known for. Victor should read it
+  before it is public: it names beautiful-mermaid, D2, Structurizr, Ilograph, Excalidraw and draw.io.
 
 - **Bands, and how much past a screen.** `timeline-whole` was 1108px in one row, 8px past the 1,100 a flow is
   turned at, and is now two bands with a long arrow between them. Should a timeline have some slack before it
@@ -284,7 +314,7 @@ taste are under "Waiting on Victor".
 - **The About box** of the Merlive repository on GitHub is empty. Description: "Your Mermaid diagrams, placed by
   rule and made live. Turns the Mermaid already in your Markdown into well placed, interactive diagrams in your
   own design, as an agent skill for Claude Code, Codex, Cursor and OpenCode." Website:
-  `https://skills.victorsaly.com/merlive`. Topics: agent-skill, agent-skills, claude-code, codex, cursor,
+  `https://merlive.victorsaly.com`, once it is published. Topics: agent-skill, agent-skills, claude-code, codex, cursor,
   mermaid, diagrams, flowchart, markdown, documentation, visualization.
 - **His own diagrams turn.** A flow written left to right and wider than 1,100 px is now drawn top to bottom. Nine
   of the fifteen diagrams in his blog and the business-analyst demo do. He has not said whether the blog's should

@@ -1,6 +1,25 @@
 # Changelog
 
-## 0.5.11 (unreleased)
+## 0.6.0 (unreleased)
+
+- **Merlive has a site of its own, merlive.victorsaly.com**, made from this repository by `scripts/website.mjs`
+  with nothing installed (`npm run site`, `site:serve` to look, `site:deploy` to publish):
+  - **Try it**: paste a block of Mermaid and see it drawn twice in the browser, by Mermaid's own script and by
+    the skill's own scripts, loaded as they are, with every rule it was checked against, a theme picker over
+    Mermaid's side, and "In your own colours", which reads a pasted stylesheet as setup reads a site. The tests
+    hold what it draws to what the command writes.
+  - **The library**: every sample of the corpus, drawn by Mermaid and by Merlive, a page for each kind, found by
+    the words of what each covers. Side by side, or one over the other with a handle to drag between them.
+  - **The docs**: getting started, why Merlive is not a theme and how it differs from the other ways to a better
+    diagram, a page for each kind of diagram from `reference.md` and the corpus, the lines an author can add,
+    how colours are found, the rules, the command, coverage and this changelog. Pages that were already written
+    here are shown, not written again.
+  - The site's own diagrams are drawn by Merlive in colours `--setup` read from the site's stylesheet.
+- **Mermaid's side of every comparison is drawn again, by Mermaid 12.4**, where it was 11.16: the corpus's
+  pictures, the comparison page, and the pair the README opens on. Mermaid now draws lines at right angles, so
+  what is said of its drawings says so.
+- The skill itself draws nothing differently.
+## 0.5.11 (2026-11-29)
 
 - **Three boxes that each lead to the same three are drawn**: `A & B & C --> D & E & F` was refused, its nine
   forced crossings squeezed so close that one sat beside a turn. It is now drawn as three over three, as Mermaid

@@ -1,0 +1,51 @@
+{
+  "name": "site",
+  "from": "assets/site.css",
+  "modes": "both",
+  "motion": "calm",
+  "depth": "flat",
+  "ground": "plain",
+  "output": {
+    "format": "html",
+    "steps": true,
+    "legend": true,
+    "source": true
+  },
+  "light": {
+    "bg": "#ffffff",
+    "text": "#000000",
+    "accent": "#b38900",
+    "node": "#ffffff",
+    "stroke": "#bfbfbf",
+    "edge": "#8c8c8c",
+    "muted": "#595959",
+    "kinds": {
+      "decision": "#b87a00",
+      "terminal": "#2c7d4f",
+      "rework": "#a8327a",
+      "external": "#5a4fcf",
+      "data": "#0a84c4",
+      "risk": "#7a1f12"
+    }
+  },
+  "dark": {
+    "bg": "#1c1c1c",
+    "text": "#e6e6e6",
+    "accent": "#ffc400",
+    "node": "#2a2a2a",
+    "stroke": "#4f4f4f",
+    "edge": "#777777",
+    "muted": "#9f9f9f",
+    "kinds": {
+      "decision": "#e69f00",
+      "terminal": "#009e73",
+      "rework": "#cc79a7",
+      "external": "#56b4e9",
+      "data": "#0072b2",
+      "risk": "#d55e00"
+    }
+  },
+  "font": "'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif",
+  "mono": "'Atkinson Hyperlegible Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace",
+  "radius": 0
+}

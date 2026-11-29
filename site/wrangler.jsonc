@@ -1,0 +1,11 @@
+// Why: the site is static files on a Worker, as skills.victorsaly.com is. The custom domain is claimed here, so
+// the deploy makes the DNS record; workers.dev stays off so there is one address. Deployed by hand, with
+// `npm run site:deploy`, which builds site/dist first.
+{
+  "name": "merlive-site",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page", "html_handling": "drop-trailing-slash" },
+  "routes": [{ "pattern": "merlive.victorsaly.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

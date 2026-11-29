@@ -1,643 +1,644 @@
 {
-  "by": "mermaid-cli 11.16.0",
+  "by": "mermaid-cli 12.2.0",
   "samples": {
     "flowchart/declare-flowchart.mmd": {
       "ok": true,
-      "width": 182,
-      "height": 174
+      "width": 168,
+      "height": 146
     },
     "flowchart/declare-graph.mmd": {
       "ok": true,
-      "width": 182,
-      "height": 174
+      "width": 168,
+      "height": 146
     },
     "flowchart/direction-tb.mmd": {
       "ok": true,
-      "width": 127,
-      "height": 278
+      "width": 168,
+      "height": 231
     },
     "flowchart/direction-td.mmd": {
       "ok": true,
-      "width": 127,
-      "height": 278
+      "width": 168,
+      "height": 231
     },
     "flowchart/direction-lr.mmd": {
       "ok": true,
-      "width": 432,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/direction-bt.mmd": {
       "ok": true,
-      "width": 127,
-      "height": 278
+      "width": 168,
+      "height": 231
     },
     "flowchart/direction-rl.mmd": {
       "ok": true,
-      "width": 432,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/frontmatter.mmd": {
       "ok": true,
-      "width": 270,
-      "height": 123
+      "width": 422,
+      "height": 128
     },
     "flowchart/init-directive.mmd": {
       "ok": true,
-      "width": 265,
-      "height": 70
+      "width": 360,
+      "height": 64
     },
     "flowchart/comments.mmd": {
       "ok": true,
-      "width": 265,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/accessibility.mmd": {
       "ok": true,
-      "width": 265,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/accessibility-block.mmd": {
       "ok": true,
-      "width": 265,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/semicolons.mmd": {
       "ok": true,
-      "width": 545,
-      "height": 70
+      "width": 744,
+      "height": 61
     },
     "flowchart/node-id-only.mmd": {
       "ok": true,
-      "width": 459,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/node-text.mmd": {
       "ok": true,
-      "width": 396,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/node-unicode.mmd": {
       "ok": true,
-      "width": 398,
-      "height": 70
+      "width": 360,
+      "height": 82
     },
     "flowchart/node-quoted.mmd": {
       "ok": true,
-      "width": 377,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/node-entities.mmd": {
       "ok": true,
-      "width": 353,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/node-line-break.mmd": {
       "ok": true,
-      "width": 390,
-      "height": 94
+      "width": 360,
+      "height": 103
     },
     "flowchart/node-markdown.mmd": {
       "ok": true,
-      "width": 354,
-      "height": 94
+      "width": 360,
+      "height": 82
     },
     "flowchart/node-fontawesome.mmd": {
       "ok": true,
-      "width": 362,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/shape-round.mmd": {
       "ok": true,
-      "width": 411,
-      "height": 70
+      "width": 550,
+      "height": 67
     },
     "flowchart/shape-stadium.mmd": {
       "ok": true,
-      "width": 412,
-      "height": 70
+      "width": 572,
+      "height": 61
     },
     "flowchart/shape-subroutine.mmd": {
       "ok": true,
-      "width": 436,
-      "height": 70
+      "width": 564,
+      "height": 61
     },
     "flowchart/shape-cylinder.mmd": {
       "ok": true,
-      "width": 381,
-      "height": 81
+      "width": 544,
+      "height": 102
     },
     "flowchart/shape-circle.mmd": {
       "ok": true,
-      "width": 362,
-      "height": 70
+      "width": 466,
+      "height": 82
     },
     "flowchart/shape-asymmetric.mmd": {
       "ok": true,
-      "width": 400,
-      "height": 70
+      "width": 574,
+      "height": 61
     },
     "flowchart/shape-rhombus.mmd": {
       "ok": true,
-      "width": 435,
-      "height": 135
+      "width": 571,
+      "height": 187
     },
     "flowchart/shape-hexagon.mmd": {
       "ok": true,
-      "width": 409,
-      "height": 70
+      "width": 604,
+      "height": 107
     },
     "flowchart/shape-parallelogram.mmd": {
       "ok": true,
-      "width": 407,
-      "height": 70
+      "width": 586,
+      "height": 61
     },
     "flowchart/shape-parallelogram-alt.mmd": {
       "ok": true,
-      "width": 419,
-      "height": 70
+      "width": 586,
+      "height": 61
     },
     "flowchart/shape-trapezoid.mmd": {
       "ok": true,
-      "width": 459,
-      "height": 70
+      "width": 586,
+      "height": 61
     },
     "flowchart/shape-trapezoid-alt.mmd": {
       "ok": true,
-      "width": 451,
-      "height": 70
+      "width": 631,
+      "height": 67
     },
     "flowchart/shape-double-circle.mmd": {
       "ok": true,
-      "width": 380,
-      "height": 79
+      "width": 495,
+      "height": 111
     },
     "flowchart/shape-at-syntax.mmd": {
       "ok": true,
-      "width": 273,
-      "height": 445
+      "width": 362,
+      "height": 483
     },
     "flowchart/shape-at-every.mmd": {
-      "ok": false,
-      "error": "Error: No such shape: browser."
+      "ok": true,
+      "width": 784,
+      "height": 391
     },
     "flowchart/shape-icon.mmd": {
       "ok": true,
-      "width": 261,
-      "height": 127
+      "width": 283,
+      "height": 124
     },
     "flowchart/shape-image.mmd": {
       "ok": false,
-      "error": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      "error": "DOMException: EncodingError: The source image cannot be decoded."
     },
     "flowchart/grid-layout.mmd": {
       "ok": true,
-      "width": 127,
-      "height": 278
+      "width": 168,
+      "height": 231
     },
     "flowchart/link-arrow.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/link-open.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/link-text-bars.mmd": {
       "ok": true,
-      "width": 547,
-      "height": 70
+      "width": 773,
+      "height": 61
     },
     "flowchart/link-text-inline.mmd": {
       "ok": true,
-      "width": 760,
-      "height": 70
+      "width": 784,
+      "height": 45
     },
     "flowchart/link-dotted.mmd": {
       "ok": true,
-      "width": 638,
-      "height": 70
+      "width": 784,
+      "height": 53
     },
     "flowchart/link-thick.mmd": {
       "ok": true,
-      "width": 629,
-      "height": 70
+      "width": 784,
+      "height": 53
     },
     "flowchart/link-invisible.mmd": {
       "ok": true,
-      "width": 403,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/link-chain.mmd": {
       "ok": true,
-      "width": 545,
-      "height": 70
+      "width": 744,
+      "height": 61
     },
     "flowchart/link-chain-and.mmd": {
       "ok": true,
-      "width": 238,
-      "height": 278
+      "width": 360,
+      "height": 231
     },
     "flowchart/link-and-both.mmd": {
       "ok": true,
-      "width": 349,
-      "height": 174
+      "width": 360,
+      "height": 186
     },
     "flowchart/link-circle-cross.mmd": {
       "ok": true,
-      "width": 481,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/link-both-ways.mmd": {
       "ok": true,
-      "width": 626,
-      "height": 70
+      "width": 744,
+      "height": 61
     },
     "flowchart/link-length.mmd": {
       "ok": true,
-      "width": 269,
-      "height": 772
+      "width": 320,
+      "height": 588
     },
     "flowchart/link-self.mmd": {
       "ok": true,
-      "width": 224,
-      "height": 353
+      "width": 256,
+      "height": 231
     },
     "flowchart/link-id.mmd": {
       "ok": true,
-      "width": 403,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/link-animate.mmd": {
       "ok": true,
-      "width": 403,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/link-steps.mmd": {
       "ok": true,
-      "width": 575,
-      "height": 70
+      "width": 784,
+      "height": 59
     },
     "flowchart/link-curve.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 174
+      "width": 360,
+      "height": 146
     },
     "flowchart/subgraph-title.mmd": {
       "ok": true,
-      "width": 182,
-      "height": 432
+      "width": 216,
+      "height": 392
     },
     "flowchart/subgraph-id.mmd": {
       "ok": true,
-      "width": 182,
-      "height": 432
+      "width": 216,
+      "height": 392
     },
     "flowchart/subgraph-links.mmd": {
       "ok": true,
-      "width": 371,
-      "height": 502
+      "width": 292,
+      "height": 523
     },
     "flowchart/subgraph-direction.mmd": {
       "ok": true,
-      "width": 526,
-      "height": 348
+      "width": 216,
+      "height": 461
     },
     "flowchart/subgraph-nested.mmd": {
       "ok": true,
-      "width": 222,
-      "height": 482
+      "width": 264,
+      "height": 458
     },
     "flowchart/subgraph-collapsed.mmd": {
       "ok": true,
-      "width": 369,
-      "height": 348
+      "width": 168,
+      "height": 251
     },
     "flowchart/style-node.mmd": {
       "ok": true,
-      "width": 283,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/style-link.mmd": {
       "ok": true,
-      "width": 403,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/class-def.mmd": {
       "ok": true,
-      "width": 465,
-      "height": 70
+      "width": 552,
+      "height": 61
     },
     "flowchart/class-inline.mmd": {
       "ok": true,
-      "width": 283,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/class-default.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/click-callback.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "flowchart/click-link.mmd": {
       "ok": true,
-      "width": 258,
-      "height": 70
+      "width": 360,
+      "height": 61
     },
     "state/state-declare-v2.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 236
+      "width": 152,
+      "height": 207
     },
     "state/state-declare.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 236
+      "width": 152,
+      "height": 207
     },
     "state/state-id.mmd": {
       "ok": true,
-      "width": 205,
-      "height": 56
+      "width": 328,
+      "height": 53
     },
     "state/state-as.mmd": {
       "ok": true,
-      "width": 189,
-      "height": 146
+      "width": 152,
+      "height": 151
     },
     "state/state-colon.mmd": {
       "ok": true,
-      "width": 189,
-      "height": 146
+      "width": 152,
+      "height": 151
     },
     "state/state-words-lines.mmd": {
       "ok": true,
-      "width": 124,
-      "height": 171
+      "width": 152,
+      "height": 152
     },
     "state/state-spaces.mmd": {
       "ok": true,
-      "width": 209,
-      "height": 236
+      "width": 152,
+      "height": 228
     },
     "state/state-transition.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 236
+      "width": 152,
+      "height": 207
     },
     "state/state-transition-words.mmd": {
       "ok": true,
-      "width": 157,
-      "height": 284
+      "width": 158,
+      "height": 329
     },
     "state/state-self.mmd": {
       "ok": true,
-      "width": 177,
-      "height": 245
+      "width": 240,
+      "height": 191
     },
     "state/state-start-end.mmd": {
       "ok": true,
-      "width": 237,
-      "height": 274
+      "width": 328,
+      "height": 258
     },
     "state/state-composite.mmd": {
       "ok": true,
-      "width": 175,
-      "height": 668
+      "width": 200,
+      "height": 470
     },
     "state/state-composite-named.mmd": {
       "ok": true,
-      "width": 188,
-      "height": 336
+      "width": 200,
+      "height": 284
     },
     "state/state-composite-nested.mmd": {
       "ok": true,
-      "width": 229,
-      "height": 753
+      "width": 248,
+      "height": 449
     },
     "state/state-composite-links.mmd": {
       "ok": true,
-      "width": 162,
-      "height": 654
+      "width": 200,
+      "height": 504
     },
     "state/state-choice.mmd": {
       "ok": true,
-      "width": 218,
-      "height": 248
+      "width": 328,
+      "height": 259
     },
     "state/state-fork-join.mmd": {
       "ok": true,
-      "width": 213,
-      "height": 364
+      "width": 328,
+      "height": 307
     },
     "state/state-note-line.mmd": {
       "ok": true,
-      "width": 556,
-      "height": 274
+      "width": 441,
+      "height": 343
     },
     "state/state-note-block.mmd": {
       "ok": true,
-      "width": 254,
-      "height": 324
+      "width": 214,
+      "height": 366
     },
     "state/state-concurrency.mmd": {
       "ok": true,
-      "width": 425,
-      "height": 573
+      "width": 456,
+      "height": 371
     },
     "state/state-direction.mmd": {
       "ok": true,
-      "width": 340,
-      "height": 56
+      "width": 504,
+      "height": 53
     },
     "state/state-direction-composite.mmd": {
       "ok": true,
-      "width": 345,
-      "height": 246
+      "width": 552,
+      "height": 186
     },
     "state/state-comments.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 236
+      "width": 152,
+      "height": 207
     },
     "state/state-class.mmd": {
       "ok": true,
-      "width": 104,
-      "height": 236
+      "width": 152,
+      "height": 207
     },
     "state/state-class-inline.mmd": {
       "ok": true,
-      "width": 67,
-      "height": 146
+      "width": 152,
+      "height": 130
     },
     "state/state-accessibility.mmd": {
       "ok": true,
-      "width": 67,
-      "height": 146
+      "width": 152,
+      "height": 130
     },
     "state/state-frontmatter.mmd": {
       "ok": true,
-      "width": 86,
-      "height": 195
+      "width": 152,
+      "height": 196
     },
     "class/class-declare.mmd": {
       "ok": true,
-      "width": 222,
-      "height": 100
+      "width": 201,
+      "height": 97
     },
     "class/class-declare-relation.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 234
+      "width": 98,
+      "height": 218
     },
     "class/class-declare-v2.mmd": {
       "ok": true,
-      "width": 105,
-      "height": 234
+      "width": 98,
+      "height": 218
     },
     "class/class-title.mmd": {
       "ok": true,
-      "width": 172,
-      "height": 206
+      "width": 167,
+      "height": 201
     },
     "class/class-label.mmd": {
       "ok": true,
-      "width": 219,
-      "height": 234
+      "width": 208,
+      "height": 218
     },
     "class/class-backticks.mmd": {
       "ok": true,
-      "width": 163,
-      "height": 234
+      "width": 150,
+      "height": 218
     },
     "class/class-members-colon.mmd": {
       "ok": true,
-      "width": 172,
-      "height": 208
+      "width": 167,
+      "height": 193
     },
     "class/class-members-block.mmd": {
       "ok": true,
-      "width": 172,
-      "height": 208
+      "width": 167,
+      "height": 193
     },
     "class/class-return-type.mmd": {
       "ok": true,
-      "width": 174,
-      "height": 184
+      "width": 173,
+      "height": 172
     },
     "class/class-generics.mmd": {
       "ok": true,
       "width": 288,
-      "height": 256
+      "height": 235
     },
     "class/class-visibility.mmd": {
       "ok": true,
-      "width": 178,
-      "height": 256
+      "width": 174,
+      "height": 235
     },
     "class/class-classifiers.mmd": {
       "ok": true,
-      "width": 174,
-      "height": 232
+      "width": 173,
+      "height": 214
     },
     "class/class-relations.mmd": {
       "ok": true,
-      "width": 658,
-      "height": 502
+      "width": 581,
+      "height": 460
     },
     "class/class-relations-reversed.mmd": {
       "ok": true,
-      "width": 782,
-      "height": 416
+      "width": 677,
+      "height": 461
     },
     "class/class-relation-labels.mmd": {
       "ok": true,
-      "width": 278,
-      "height": 416
+      "width": 250,
+      "height": 461
     },
     "class/class-two-way.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 234
+      "width": 324,
+      "height": 218
     },
     "class/class-lollipop.mmd": {
       "ok": true,
-      "width": 266,
-      "height": 294
+      "width": 288,
+      "height": 272
     },
     "class/class-cardinality.mmd": {
       "ok": true,
-      "width": 276,
-      "height": 392
+      "width": 248,
+      "height": 457
     },
     "class/class-namespace.mmd": {
       "ok": true,
-      "width": 383,
-      "height": 230
+      "width": 207,
+      "height": 328
     },
     "class/class-namespace-label.mmd": {
       "ok": true,
-      "width": 197,
-      "height": 236
+      "width": 169,
+      "height": 229
     },
     "class/class-namespace-nested.mmd": {
       "ok": true,
-      "width": 496,
-      "height": 468
+      "width": 403,
+      "height": 515
     },
     "class/class-namespace-dotted.mmd": {
       "ok": true,
-      "width": 489,
-      "height": 662
+      "width": 451,
+      "height": 587
     },
     "class/class-annotation-inline.mmd": {
       "ok": true,
-      "width": 120,
-      "height": 124
+      "width": 121,
+      "height": 118
     },
     "class/class-annotation-line.mmd": {
       "ok": true,
-      "width": 163,
-      "height": 184
+      "width": 159,
+      "height": 172
     },
     "class/class-annotation-nested.mmd": {
       "ok": true,
-      "width": 344,
-      "height": 208
+      "width": 328,
+      "height": 193
     },
     "class/class-comments.mmd": {
       "ok": true,
-      "width": 113,
-      "height": 142
+      "width": 115,
+      "height": 136
     },
     "class/class-direction.mmd": {
       "ok": true,
-      "width": 417,
-      "height": 160
+      "width": 468,
+      "height": 151
     },
     "class/class-interaction.mmd": {
       "ok": true,
-      "width": 486,
-      "height": 100
+      "width": 434,
+      "height": 97
     },
     "class/class-note-for.mmd": {
       "ok": true,
-      "width": 342,
-      "height": 228
+      "width": 330,
+      "height": 209
     },
     "class/class-note-general.mmd": {
       "ok": true,
-      "width": 303,
-      "height": 234
+      "width": 287,
+      "height": 218
     },
     "class/class-style.mmd": {
       "ok": true,
-      "width": 213,
-      "height": 100
+      "width": 195,
+      "height": 97
     },
     "class/class-classdef.mmd": {
       "ok": false,
@@ -645,268 +646,268 @@
     },
     "class/class-css-inline.mmd": {
       "ok": true,
-      "width": 274,
-      "height": 160
+      "width": 260,
+      "height": 151
     },
     "class/class-default-class.mmd": {
       "ok": true,
-      "width": 213,
-      "height": 100
+      "width": 195,
+      "height": 97
     },
     "class/class-css-class.mmd": {
       "ok": true,
-      "width": 84,
-      "height": 100
+      "width": 79,
+      "height": 97
     },
     "class/class-whole.mmd": {
       "ok": true,
-      "width": 483,
-      "height": 448
+      "width": 482,
+      "height": 418
     },
     "er/er-declare.mmd": {
       "ok": true,
-      "width": 385,
-      "height": 470
+      "width": 259,
+      "height": 461
     },
     "er/er-entity-alone.mmd": {
       "ok": true,
-      "width": 381,
-      "height": 285
+      "width": 258,
+      "height": 279
     },
     "er/er-attributes.mmd": {
       "ok": true,
-      "width": 219,
-      "height": 417
+      "width": 216,
+      "height": 396
     },
     "er/er-entity-twice.mmd": {
       "ok": true,
-      "width": 152,
-      "height": 330
+      "width": 150,
+      "height": 318
     },
     "er/er-entity-empty.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-name-hyphen.mmd": {
       "ok": true,
-      "width": 217,
-      "height": 470
+      "width": 176,
+      "height": 482
     },
     "er/er-name-quoted.mmd": {
       "ok": true,
-      "width": 166,
-      "height": 287
+      "width": 161,
+      "height": 278
     },
     "er/er-name-unicode.mmd": {
       "ok": true,
-      "width": 151,
-      "height": 287
+      "width": 154,
+      "height": 278
     },
     "er/er-name-markdown.mmd": {
       "ok": true,
-      "width": 147,
-      "height": 285
+      "width": 146,
+      "height": 279
     },
     "er/er-alias.mmd": {
       "ok": true,
-      "width": 186,
-      "height": 288
+      "width": 183,
+      "height": 276
     },
     "er/er-cardinality-zero-or-one.mmd": {
       "ok": true,
-      "width": 122,
-      "height": 285
+      "width": 116,
+      "height": 279
     },
     "er/er-cardinality-exactly-one.mmd": {
       "ok": true,
-      "width": 122,
-      "height": 285
+      "width": 116,
+      "height": 279
     },
     "er/er-cardinality-zero-or-more.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-cardinality-one-or-more.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 117,
+      "height": 279
     },
     "er/er-cardinality-mirrored.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 470
+      "width": 122,
+      "height": 461
     },
     "er/er-cardinality-words.mmd": {
       "ok": true,
-      "width": 405,
-      "height": 655
+      "width": 275,
+      "height": 643
     },
     "er/er-cardinality-short.mmd": {
       "ok": true,
-      "width": 159,
-      "height": 655
+      "width": 139,
+      "height": 643
     },
     "er/er-identifying.mmd": {
       "ok": true,
-      "width": 159,
-      "height": 285
+      "width": 139,
+      "height": 279
     },
     "er/er-non-identifying.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-identifying-words.mmd": {
       "ok": true,
-      "width": 418,
-      "height": 285
+      "width": 281,
+      "height": 279
     },
     "er/er-label-quoted.mmd": {
       "ok": true,
-      "width": 159,
-      "height": 285
+      "width": 139,
+      "height": 279
     },
     "er/er-label-empty.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 264
+      "width": 122,
+      "height": 218
     },
     "er/er-no-spaces.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-self.mmd": {
       "ok": true,
-      "width": 337,
-      "height": 387
+      "width": 214,
+      "height": 279
     },
     "er/er-attribute-keys.mmd": {
       "ok": true,
-      "width": 267,
-      "height": 230
+      "width": 264,
+      "height": 215
     },
     "er/er-attribute-keys-several.mmd": {
       "ok": true,
-      "width": 271,
-      "height": 187
+      "width": 261,
+      "height": 175
     },
     "er/er-attribute-star.mmd": {
       "ok": true,
-      "width": 147,
-      "height": 145
+      "width": 149,
+      "height": 136
     },
     "er/er-attribute-comment.mmd": {
       "ok": true,
-      "width": 494,
-      "height": 187
+      "width": 486,
+      "height": 175
     },
     "er/er-attribute-types.mmd": {
       "ok": true,
-      "width": 229,
-      "height": 230
+      "width": 224,
+      "height": 215
     },
     "er/er-attribute-optional.mmd": {
       "ok": true,
-      "width": 221,
-      "height": 187
+      "width": 220,
+      "height": 175
     },
     "er/er-direction-tb.mmd": {
       "ok": true,
-      "width": 159,
-      "height": 470
+      "width": 139,
+      "height": 461
     },
     "er/er-direction-lr.mmd": {
       "ok": true,
-      "width": 642,
-      "height": 100
+      "width": 622,
+      "height": 97
     },
     "er/er-subgraph.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 428
+      "width": 170,
+      "height": 511
     },
     "er/er-subgraph-quoted.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 260
+      "width": 166,
+      "height": 319
     },
     "er/er-subgraph-id.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 260
+      "width": 166,
+      "height": 319
     },
     "er/er-subgraph-nested.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 336
+      "width": 245,
+      "height": 550
     },
     "er/er-subgraph-links.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 332
+      "width": 170,
+      "height": 905
     },
     "er/er-subgraph-direction.mmd": {
       "ok": true,
-      "width": 619,
-      "height": 772
+      "width": 170,
+      "height": 511
     },
     "er/er-style.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-style-several.mmd": {
       "ok": true,
-      "width": 155,
-      "height": 470
+      "width": 137,
+      "height": 461
     },
     "er/er-class-def.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 470
+      "width": 122,
+      "height": 461
     },
     "er/er-class-several.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-class-inline.mmd": {
       "ok": true,
       "width": 138,
-      "height": 287
+      "height": 278
     },
     "er/er-class-inline-relationship.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 470
+      "width": 122,
+      "height": 461
     },
     "er/er-class-default.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-frontmatter.mmd": {
       "ok": true,
-      "width": 198,
-      "height": 331
+      "width": 202,
+      "height": 333
     },
     "er/er-accessibility.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 285
+      "width": 122,
+      "height": 279
     },
     "er/er-comments.mmd": {
       "ok": true,
       "width": 138,
-      "height": 287
+      "height": 278
     },
     "requirement/requirement-declare.mmd": {
       "ok": true,
-      "width": 423,
-      "height": 338
+      "width": 419,
+      "height": 344
     },
     "requirement/requirement-types.mmd": {
       "ok": true,
@@ -915,428 +916,428 @@
     },
     "requirement/requirement-fields.mmd": {
       "ok": true,
-      "width": 423,
-      "height": 200
+      "width": 419,
+      "height": 182
     },
     "requirement/requirement-fields-order.mmd": {
       "ok": true,
-      "width": 423,
-      "height": 200
+      "width": 419,
+      "height": 182
     },
     "requirement/requirement-fields-some.mmd": {
       "ok": true,
-      "width": 667,
-      "height": 152
+      "width": 649,
+      "height": 140
     },
     "requirement/requirement-risk.mmd": {
       "ok": true,
-      "width": 563,
-      "height": 152
+      "width": 522,
+      "height": 140
     },
     "requirement/requirement-verify.mmd": {
       "ok": true,
       "width": 784,
-      "height": 137
+      "height": 130
     },
     "requirement/requirement-case.mmd": {
       "ok": true,
-      "width": 686,
-      "height": 200
+      "width": 663,
+      "height": 182
     },
     "requirement/requirement-empty.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 226
+      "width": 158,
+      "height": 241
     },
     "requirement/requirement-id-dotted.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 128
+      "width": 340,
+      "height": 119
     },
     "requirement/requirement-id-quoted.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 128
+      "width": 158,
+      "height": 119
     },
     "requirement/requirement-text-quoted.mmd": {
       "ok": true,
-      "width": 526,
-      "height": 152
+      "width": 519,
+      "height": 140
     },
     "requirement/requirement-text-markdown.mmd": {
       "ok": true,
-      "width": 429,
-      "height": 152
+      "width": 419,
+      "height": 140
     },
     "requirement/requirement-element.mmd": {
       "ok": true,
-      "width": 229,
-      "height": 152
+      "width": 221,
+      "height": 140
     },
     "requirement/requirement-element-quoted.mmd": {
       "ok": true,
-      "width": 261,
-      "height": 152
+      "width": 254,
+      "height": 140
     },
     "requirement/requirement-element-type-only.mmd": {
       "ok": true,
-      "width": 380,
-      "height": 128
+      "width": 369,
+      "height": 119
     },
     "requirement/requirement-relationships.mmd": {
       "ok": true,
       "width": 784,
-      "height": 418
+      "height": 494
     },
     "requirement/requirement-relationships-reversed.mmd": {
       "ok": true,
-      "width": 343,
-      "height": 500
+      "width": 325,
+      "height": 527
     },
     "requirement/requirement-contains.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 314
+      "width": 340,
+      "height": 323
     },
     "requirement/requirement-relationship-tight.mmd": {
       "ok": true,
-      "width": 214,
-      "height": 314
+      "width": 208,
+      "height": 323
     },
     "requirement/requirement-relationship-case.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-relationship-self.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 253
+      "width": 265,
+      "height": 119
     },
     "requirement/requirement-relationship-before.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-name-quoted.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-name-words.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-name-unicode.mmd": {
       "ok": true,
-      "width": 261,
-      "height": 152
+      "width": 260,
+      "height": 140
     },
     "requirement/requirement-name-dot.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-name-markdown.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 128
+      "width": 158,
+      "height": 119
     },
     "requirement/requirement-twice.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 128
+      "width": 158,
+      "height": 119
     },
     "requirement/requirement-direction-tb.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-direction-lr.mmd": {
       "ok": true,
-      "width": 438,
-      "height": 128
+      "width": 460,
+      "height": 119
     },
     "requirement/requirement-direction-bt.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-classdef.mmd": {
       "ok": true,
-      "width": 542,
-      "height": 128
+      "width": 507,
+      "height": 119
     },
     "requirement/requirement-class-inline.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-class-shorthand.mmd": {
       "ok": true,
-      "width": 341,
-      "height": 128
+      "width": 325,
+      "height": 119
     },
     "requirement/requirement-class-several.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 128
+      "width": 340,
+      "height": 119
     },
     "requirement/requirement-class-default.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 128
+      "width": 340,
+      "height": 119
     },
     "requirement/requirement-style.mmd": {
       "ok": true,
-      "width": 364,
-      "height": 128
+      "width": 340,
+      "height": 119
     },
     "requirement/requirement-style-several.mmd": {
       "ok": true,
-      "width": 542,
-      "height": 128
+      "width": 507,
+      "height": 119
     },
     "requirement/requirement-frontmatter.mmd": {
       "ok": true,
-      "width": 423,
-      "height": 384
+      "width": 419,
+      "height": 394
     },
     "requirement/requirement-accessibility.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 128
+      "width": 158,
+      "height": 119
     },
     "requirement/requirement-accessibility-block.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 128
+      "width": 158,
+      "height": 119
     },
     "requirement/requirement-comments.mmd": {
       "ok": true,
-      "width": 165,
-      "height": 314
+      "width": 158,
+      "height": 323
     },
     "requirement/requirement-directive.mmd": {
       "ok": true,
-      "width": 165,
+      "width": 162,
       "height": 128
     },
     "requirement/requirement-blank-lines.mmd": {
       "ok": true,
-      "width": 423,
-      "height": 152
+      "width": 419,
+      "height": 140
     },
     "requirement/requirement-whole.mmd": {
       "ok": true,
-      "width": 784,
-      "height": 709
+      "width": 775,
+      "height": 716
     },
     "c4/c4-context.mmd": {
       "ok": true,
       "width": 784,
-      "height": 641
+      "height": 677
     },
     "c4/c4-people.mmd": {
       "ok": true,
       "width": 784,
-      "height": 402
+      "height": 438
     },
     "c4/c4-systems.mmd": {
       "ok": true,
       "width": 784,
-      "height": 539
+      "height": 537
     },
     "c4/c4-systems-external.mmd": {
       "ok": true,
       "width": 784,
-      "height": 539
+      "height": 549
     },
     "c4/c4-containers.mmd": {
       "ok": true,
       "width": 784,
-      "height": 575
+      "height": 549
     },
     "c4/c4-containers-external.mmd": {
       "ok": true,
       "width": 784,
-      "height": 575
+      "height": 549
     },
     "c4/c4-components.mmd": {
       "ok": true,
       "width": 784,
-      "height": 556
+      "height": 560
     },
     "c4/c4-components-external.mmd": {
       "ok": true,
       "width": 784,
-      "height": 575
+      "height": 549
     },
     "c4/c4-boundary.mmd": {
       "ok": true,
       "width": 784,
-      "height": 603
+      "height": 662
     },
     "c4/c4-boundary-type.mmd": {
       "ok": true,
       "width": 784,
-      "height": 426
+      "height": 472
     },
     "c4/c4-boundary-enterprise.mmd": {
       "ok": true,
       "width": 784,
-      "height": 631
+      "height": 684
     },
     "c4/c4-boundary-container.mmd": {
       "ok": true,
       "width": 784,
-      "height": 619
+      "height": 662
     },
     "c4/c4-boundary-nested.mmd": {
       "ok": true,
       "width": 784,
-      "height": 1070
+      "height": 1088
     },
     "c4/c4-boundary-brace-below.mmd": {
       "ok": true,
       "width": 784,
-      "height": 386
+      "height": 399
     },
     "c4/c4-deployment.mmd": {
       "ok": true,
       "width": 784,
-      "height": 453
+      "height": 460
     },
     "c4/c4-deployment-nodes.mmd": {
       "ok": true,
       "width": 784,
-      "height": 429
+      "height": 427
     },
     "c4/c4-deployment-described.mmd": {
       "ok": true,
       "width": 784,
-      "height": 438
+      "height": 423
     },
     "c4/c4-rel.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-rel-technology.mmd": {
       "ok": true,
       "width": 784,
-      "height": 511
+      "height": 531
     },
     "c4/c4-rel-both-ways.mmd": {
       "ok": true,
       "width": 784,
-      "height": 325
+      "height": 340
     },
     "c4/c4-rel-back.mmd": {
       "ok": true,
       "width": 784,
-      "height": 521
+      "height": 587
     },
     "c4/c4-rel-directions.mmd": {
       "ok": true,
       "width": 784,
-      "height": 626
+      "height": 671
     },
     "c4/c4-dynamic.mmd": {
       "ok": true,
       "width": 784,
-      "height": 595
+      "height": 669
     },
     "c4/c4-dynamic-index.mmd": {
       "ok": true,
       "width": 784,
-      "height": 511
+      "height": 531
     },
     "c4/c4-named-arguments.mmd": {
       "ok": true,
       "width": 784,
-      "height": 571
+      "height": 629
     },
     "c4/c4-tags-links-sprites.mmd": {
       "ok": true,
       "width": 784,
-      "height": 447
+      "height": 438
     },
     "c4/c4-empty-arguments.mmd": {
       "ok": true,
       "width": 784,
-      "height": 525
+      "height": 548
     },
     "c4/c4-update-element-style.mmd": {
       "ok": true,
       "width": 784,
-      "height": 521
+      "height": 587
     },
     "c4/c4-update-element-style-named.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-update-rel-style.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-update-rel-offset.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-update-layout-config.mmd": {
       "ok": true,
       "width": 784,
-      "height": 521
+      "height": 587
     },
     "c4/c4-title.mmd": {
       "ok": true,
       "width": 784,
-      "height": 399
+      "height": 396
     },
     "c4/c4-frontmatter.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-accessibility.mmd": {
       "ok": true,
       "width": 784,
-      "height": 426
+      "height": 477
     },
     "c4/c4-comments.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-quotes.mmd": {
       "ok": true,
-      "width": 611,
-      "height": 620
+      "width": 784,
+      "height": 450
     },
     "c4/c4-line-breaks.mmd": {
       "ok": true,
       "width": 784,
-      "height": 436
+      "height": 464
     },
     "c4/c4-across-lines.mmd": {
       "ok": true,
       "width": 784,
-      "height": 371
+      "height": 450
     },
     "c4/c4-declared-twice.mmd": {
       "ok": true,
       "width": 784,
-      "height": 370
+      "height": 421
     },
     "c4/c4-whole.mmd": {
       "ok": true,
       "width": 784,
-      "height": 1026
+      "height": 1070
     },
     "architecture/architecture-service.mmd": {
       "ok": true,
@@ -1350,7 +1351,7 @@
     },
     "architecture/architecture-icon-pack.mmd": {
       "ok": true,
-      "width": 363,
+      "width": 362,
       "height": 185
     },
     "architecture/architecture-service-no-icon.mmd": {
@@ -1365,7 +1366,7 @@
     },
     "architecture/architecture-title-quoted.mmd": {
       "ok": true,
-      "width": 363,
+      "width": 361,
       "height": 202
     },
     "architecture/architecture-id-hyphen.mmd": {
@@ -1385,7 +1386,7 @@
     },
     "architecture/architecture-group-later.mmd": {
       "ok": true,
-      "width": 448,
+      "width": 446,
       "height": 262
     },
     "architecture/architecture-group-no-icon.mmd": {
@@ -1425,7 +1426,7 @@
     },
     "architecture/architecture-edge-group.mmd": {
       "ok": true,
-      "width": 714,
+      "width": 712,
       "height": 262
     },
     "architecture/architecture-edge-self.mmd": {
@@ -1440,12 +1441,12 @@
     },
     "architecture/architecture-junction-group.mmd": {
       "ok": true,
-      "width": 649,
+      "width": 647,
       "height": 464
     },
     "architecture/architecture-align.mmd": {
       "ok": true,
-      "width": 434,
+      "width": 432,
       "height": 517
     },
     "architecture/architecture-title.mmd": {
@@ -1480,188 +1481,187 @@
     },
     "block/block-flow.mmd": {
       "ok": true,
-      "width": 294,
-      "height": 42
+      "width": 355,
+      "height": 50
     },
     "block/block-beta.mmd": {
       "ok": true,
-      "width": 294,
-      "height": 42
+      "width": 355,
+      "height": 50
     },
     "block/block-flow-down.mmd": {
       "ok": true,
-      "width": 59,
-      "height": 122
+      "width": 83,
+      "height": 146
     },
     "block/block-flow-no-columns.mmd": {
       "ok": true,
-      "width": 203,
-      "height": 42
+      "width": 275,
+      "height": 50
     },
     "block/block-columns-auto.mmd": {
       "ok": true,
-      "width": 203,
-      "height": 42
+      "width": 275,
+      "height": 50
     },
     "block/block-columns-wrap.mmd": {
       "ok": true,
-      "width": 136,
-      "height": 82
+      "width": 184,
+      "height": 98
     },
     "block/block-ids-only.mmd": {
       "ok": true,
-      "width": 200,
-      "height": 42
+      "width": 275,
+      "height": 50
     },
     "block/block-line-break.mmd": {
       "ok": true,
-      "width": 214,
-      "height": 66
+      "width": 252,
+      "height": 74
     },
     "block/block-link-plain.mmd": {
       "ok": true,
-      "width": 134,
-      "height": 42
+      "width": 180,
+      "height": 50
     },
     "block/block-link-words.mmd": {
       "ok": true,
-      "width": 109,
-      "height": 42
+      "width": 150,
+      "height": 50
     },
     "block/block-link-kinds.mmd": {
       "ok": true,
-      "width": 69,
-      "height": 282
+      "width": 93,
+      "height": 338
     },
     "block/block-link-inline-labels.mmd": {
       "ok": true,
-      "width": 152,
-      "height": 42
+      "width": 180,
+      "height": 50
     },
     "block/block-link-new-block.mmd": {
       "ok": true,
-      "width": 109,
-      "height": 42
+      "width": 150,
+      "height": 50
     },
     "block/block-link-space.mmd": {
       "ok": true,
-      "width": 163,
-      "height": 42
+      "width": 224,
+      "height": 50
     },
     "block/block-space-down.mmd": {
       "ok": true,
-      "width": 59,
-      "height": 122
+      "width": 83,
+      "height": 146
     },
     "block/block-space-wide.mmd": {
       "ok": true,
-      "width": 397,
-      "height": 42
+      "width": 535,
+      "height": 50
     },
     "block/block-shapes.mmd": {
-      "ok": true,
-      "width": 440,
-      "height": 440
+      "ok": false,
+      "error": "TypeError: this.calcIntersect is not a function"
     },
     "block/block-nested.mmd": {
       "ok": true,
-      "width": 298,
-      "height": 58
+      "width": 389,
+      "height": 66
     },
     "block/block-nested-label.mmd": {
       "ok": true,
-      "width": 150,
-      "height": 114
+      "width": 196,
+      "height": 130
     },
     "block/block-nested-anonymous.mmd": {
       "ok": true,
-      "width": 298,
-      "height": 58
+      "width": 389,
+      "height": 66
     },
     "block/block-nested-deep.mmd": {
       "ok": true,
-      "width": 182,
-      "height": 146
+      "width": 228,
+      "height": 162
     },
     "block/block-nested-link.mmd": {
       "ok": true,
-      "width": 150,
-      "height": 170
+      "width": 196,
+      "height": 194
     },
     "block/block-style.mmd": {
       "ok": true,
-      "width": 102,
-      "height": 42
+      "width": 121,
+      "height": 50
     },
     "block/block-classdef.mmd": {
       "ok": true,
-      "width": 200,
-      "height": 42
+      "width": 269,
+      "height": 50
     },
     "block/block-comments.mmd": {
       "ok": true,
-      "width": 109,
-      "height": 42
+      "width": 150,
+      "height": 50
     },
     "block/block-frontmatter.mmd": {
       "ok": true,
-      "width": 200,
-      "height": 42
+      "width": 269,
+      "height": 50
     },
     "block/block-grid.mmd": {
       "ok": true,
-      "width": 200,
-      "height": 82
+      "width": 269,
+      "height": 98
     },
     "block/block-shapes-grid.mmd": {
       "ok": true,
-      "width": 440,
-      "height": 440
+      "width": 582,
+      "height": 458
     },
     "block/block-alone.mmd": {
       "ok": true,
-      "width": 51,
-      "height": 42
+      "width": 69,
+      "height": 50
     },
     "block/block-span.mmd": {
       "ok": true,
-      "width": 171,
-      "height": 82
+      "width": 238,
+      "height": 98
     },
     "block/block-space.mmd": {
       "ok": true,
-      "width": 266,
-      "height": 122
+      "width": 327,
+      "height": 146
     },
     "block/block-space-offset.mmd": {
       "ok": true,
-      "width": 203,
-      "height": 82
+      "width": 275,
+      "height": 98
     },
     "block/block-arrows.mmd": {
       "ok": true,
-      "width": 294,
+      "width": 355,
       "height": 146
     },
     "block/block-arrow-directions.mmd": {
       "ok": true,
-      "width": 717,
+      "width": 639,
       "height": 98
     },
     "block/block-nested-columns.mmd": {
       "ok": true,
-      "width": 199,
-      "height": 250
+      "width": 261,
+      "height": 290
     },
     "block/block-mixed.mmd": {
       "ok": true,
-      "width": 587,
-      "height": 282
+      "width": 676,
+      "height": 314
     },
     "mindmap/mindmap-tree.mmd": {
       "ok": true,
-      "width": 342,
-      "height": 417
+      "width": 331,
+      "height": 421
     },
     "mindmap/mindmap-root-alone.mmd": {
       "ok": true,
@@ -1670,12 +1670,12 @@
     },
     "mindmap/mindmap-deep.mmd": {
       "ok": true,
-      "width": 138,
+      "width": 139,
       "height": 491
     },
     "mindmap/mindmap-uneven.mmd": {
       "ok": true,
-      "width": 304,
+      "width": 300,
       "height": 394
     },
     "mindmap/mindmap-tabs.mmd": {
@@ -1685,7 +1685,7 @@
     },
     "mindmap/mindmap-margin.mmd": {
       "ok": true,
-      "width": 408,
+      "width": 403,
       "height": 54
     },
     "mindmap/mindmap-blank-lines.mmd": {
@@ -1695,32 +1695,32 @@
     },
     "mindmap/mindmap-semicolon.mmd": {
       "ok": true,
-      "width": 300,
-      "height": 220
+      "width": 294,
+      "height": 221
     },
     "mindmap/mindmap-shape-default.mmd": {
       "ok": true,
-      "width": 566,
+      "width": 569,
       "height": 54
     },
     "mindmap/mindmap-shape-square.mmd": {
       "ok": true,
-      "width": 408,
+      "width": 403,
       "height": 64
     },
     "mindmap/mindmap-shape-rounded.mmd": {
       "ok": true,
-      "width": 378,
+      "width": 373,
       "height": 74
     },
     "mindmap/mindmap-shape-circle.mmd": {
       "ok": true,
-      "width": 348,
-      "height": 103
+      "width": 359,
+      "height": 107
     },
     "mindmap/mindmap-shape-hexagon.mmd": {
       "ok": true,
-      "width": 414,
+      "width": 409,
       "height": 64
     },
     "mindmap/mindmap-shape-bang.mmd": {
@@ -1730,33 +1730,33 @@
     },
     "mindmap/mindmap-shape-cloud.mmd": {
       "ok": true,
-      "width": 431,
-      "height": 275
+      "width": 436,
+      "height": 274
     },
     "mindmap/mindmap-shapes.mmd": {
       "ok": true,
-      "width": 288,
-      "height": 474
+      "width": 300,
+      "height": 476
     },
     "mindmap/mindmap-shapes-alike.mmd": {
       "ok": true,
-      "width": 378,
-      "height": 103
+      "width": 377,
+      "height": 107
     },
     "mindmap/mindmap-id-label.mmd": {
       "ok": true,
-      "width": 184,
-      "height": 395
+      "width": 182,
+      "height": 423
     },
     "mindmap/mindmap-id-words.mmd": {
       "ok": true,
-      "width": 388,
-      "height": 103
+      "width": 387,
+      "height": 107
     },
     "mindmap/mindmap-no-id.mmd": {
       "ok": true,
-      "width": 390,
-      "height": 103
+      "width": 389,
+      "height": 107
     },
     "mindmap/mindmap-bare-brackets.mmd": {
       "ok": true,
@@ -1765,38 +1765,38 @@
     },
     "mindmap/mindmap-quoted.mmd": {
       "ok": true,
-      "width": 544,
-      "height": 103
+      "width": 514,
+      "height": 107
     },
     "mindmap/mindmap-same-words.mmd": {
       "ok": true,
-      "width": 160,
+      "width": 157,
       "height": 404
     },
     "mindmap/mindmap-icon.mmd": {
       "ok": true,
-      "width": 290,
-      "height": 278
+      "width": 322,
+      "height": 274
     },
     "mindmap/mindmap-icon-unknown.mmd": {
       "ok": true,
-      "width": 407,
-      "height": 103
+      "width": 411,
+      "height": 107
     },
     "mindmap/mindmap-class.mmd": {
       "ok": true,
       "width": 462,
-      "height": 103
+      "height": 107
     },
     "mindmap/mindmap-class-root.mmd": {
       "ok": true,
-      "width": 388,
-      "height": 103
+      "width": 387,
+      "height": 107
     },
     "mindmap/mindmap-markdown.mmd": {
       "ok": true,
-      "width": 622,
-      "height": 123
+      "width": 603,
+      "height": 88
     },
     "mindmap/mindmap-markdown-lines.mmd": {
       "ok": true,
@@ -1805,43 +1805,43 @@
     },
     "mindmap/mindmap-markdown-plain.mmd": {
       "ok": true,
-      "width": 507,
-      "height": 108
+      "width": 508,
+      "height": 110
     },
     "mindmap/mindmap-line-break.mmd": {
       "ok": true,
-      "width": 462,
-      "height": 103
+      "width": 467,
+      "height": 107
     },
     "mindmap/mindmap-long-words.mmd": {
       "ok": true,
-      "width": 690,
-      "height": 117
+      "width": 614,
+      "height": 137
     },
     "mindmap/mindmap-unicode.mmd": {
       "ok": true,
-      "width": 350,
-      "height": 301
+      "width": 348,
+      "height": 304
     },
     "mindmap/mindmap-comments.mmd": {
       "ok": true,
-      "width": 236,
-      "height": 365
+      "width": 230,
+      "height": 369
     },
     "mindmap/mindmap-frontmatter.mmd": {
       "ok": true,
-      "width": 388,
-      "height": 103
+      "width": 387,
+      "height": 107
     },
     "mindmap/mindmap-notes.mmd": {
       "ok": true,
-      "width": 388,
-      "height": 103
+      "width": 387,
+      "height": 107
     },
     "mindmap/mindmap-bushy.mmd": {
       "ok": true,
-      "width": 691,
-      "height": 429
+      "width": 683,
+      "height": 439
     },
     "mindmap/mindmap-whole.mmd": {
       "ok": true,
@@ -1961,7 +1961,7 @@
     "kanban/kanban-long-words.mmd": {
       "ok": true,
       "width": 425,
-      "height": 244
+      "height": 220
     },
     "kanban/kanban-note.mmd": {
       "ok": true,
@@ -1976,147 +1976,147 @@
     "timeline/timeline-periods.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-title.mmd": {
       "ok": true,
       "width": 784,
-      "height": 372
+      "height": 376
     },
     "timeline/timeline-events-same-line.mmd": {
       "ok": true,
       "width": 784,
-      "height": 415
+      "height": 421
     },
     "timeline/timeline-events-following-lines.mmd": {
       "ok": true,
       "width": 784,
-      "height": 415
+      "height": 421
     },
     "timeline/timeline-period-alone.mmd": {
       "ok": true,
       "width": 784,
-      "height": 272
+      "height": 274
     },
     "timeline/timeline-no-spaces.mmd": {
       "ok": true,
       "width": 784,
-      "height": 371
+      "height": 375
     },
     "timeline/timeline-colon-in-event.mmd": {
       "ok": true,
       "width": 784,
-      "height": 482
+      "height": 488
     },
     "timeline/timeline-colon-code.mmd": {
       "ok": true,
       "width": 784,
-      "height": 409
+      "height": 413
     },
     "timeline/timeline-words-not-dates.mmd": {
       "ok": true,
       "width": 784,
-      "height": 371
+      "height": 375
     },
     "timeline/timeline-line-break.mmd": {
       "ok": true,
       "width": 784,
-      "height": 426
+      "height": 430
     },
     "timeline/timeline-long-text.mmd": {
       "ok": true,
       "width": 784,
-      "height": 382
+      "height": 385
     },
     "timeline/timeline-sections.mmd": {
       "ok": true,
       "width": 784,
-      "height": 507
+      "height": 514
     },
     "timeline/timeline-sections-uneven.mmd": {
       "ok": true,
       "width": 784,
-      "height": 361
+      "height": 367
     },
     "timeline/timeline-section-long-name.mmd": {
       "ok": true,
       "width": 784,
-      "height": 559
+      "height": 565
     },
     "timeline/timeline-direction-lr.mmd": {
       "ok": true,
       "width": 784,
-      "height": 371
+      "height": 375
     },
     "timeline/timeline-direction-td.mmd": {
       "ok": true,
       "width": 745,
-      "height": 423
+      "height": 433
     },
     "timeline/timeline-direction-td-sections.mmd": {
       "ok": true,
       "width": 745,
-      "height": 505
+      "height": 522
     },
     "timeline/timeline-frontmatter.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-one-colour.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-theme.mmd": {
       "ok": true,
       "width": 784,
-      "height": 409
+      "height": 413
     },
     "timeline/timeline-comments.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-accessible.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-accessible-lines.mmd": {
       "ok": true,
       "width": 784,
-      "height": 409
+      "height": 413
     },
     "timeline/timeline-notes.mmd": {
       "ok": true,
       "width": 784,
-      "height": 371
+      "height": 375
     },
     "timeline/timeline-same-names.mmd": {
       "ok": true,
       "width": 784,
-      "height": 326
+      "height": 330
     },
     "timeline/timeline-many-periods.mmd": {
       "ok": true,
       "width": 784,
-      "height": 169
+      "height": 171
     },
     "timeline/timeline-many-events.mmd": {
       "ok": true,
       "width": 784,
-      "height": 686
+      "height": 700
     },
     "timeline/timeline-one-period.mmd": {
       "ok": true,
       "width": 590,
-      "height": 412
+      "height": 416
     },
     "timeline/timeline-whole.mmd": {
       "ok": true,
       "width": 784,
-      "height": 383
+      "height": 388
     },
     "packet/packet-fields.mmd": {
       "ok": true,
@@ -2231,217 +2231,217 @@
     "sequence/seq-participants-implicit.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-participants-declared.mmd": {
       "ok": true,
       "width": 650,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-actors.mmd": {
       "ok": true,
       "width": 650,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-participant-types.mmd": {
       "ok": true,
       "width": 784,
-      "height": 258
+      "height": 282
     },
     "sequence/seq-alias-as.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-alias-inline.mmd": {
       "ok": true,
       "width": 450,
-      "height": 264
+      "height": 311
     },
     "sequence/seq-alias-precedence.mmd": {
       "ok": true,
       "width": 450,
-      "height": 264
+      "height": 311
     },
     "sequence/seq-create-destroy.mmd": {
       "ok": true,
       "width": 784,
-      "height": 443
+      "height": 505
     },
     "sequence/seq-box-groups.mmd": {
       "ok": true,
       "width": 784,
-      "height": 297
+      "height": 345
     },
     "sequence/seq-message-line.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-message-arrow.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-message-both-ways.mmd": {
       "ok": true,
       "width": 650,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-message-cross.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-message-async.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-message-self.mmd": {
       "ok": true,
       "width": 451,
-      "height": 333
+      "height": 387
     },
     "sequence/seq-half-arrows.mmd": {
       "ok": true,
       "width": 450,
-      "height": 347
+      "height": 403
     },
     "sequence/seq-central-connection.mmd": {
       "ok": true,
       "width": 450,
-      "height": 303
+      "height": 357
     },
     "sequence/seq-activation-explicit.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-activation-shortcut.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-activation-stacked.mmd": {
       "ok": true,
       "width": 458,
-      "height": 347
+      "height": 403
     },
     "sequence/seq-note-beside.mmd": {
       "ok": true,
       "width": 650,
-      "height": 309
+      "height": 363
     },
     "sequence/seq-note-over.mmd": {
       "ok": true,
       "width": 450,
-      "height": 262
+      "height": 314
     },
     "sequence/seq-note-over-two.mmd": {
       "ok": true,
       "width": 450,
-      "height": 262
+      "height": 314
     },
     "sequence/seq-line-breaks.mmd": {
       "ok": true,
       "width": 450,
-      "height": 296
+      "height": 387
     },
     "sequence/seq-loop.mmd": {
       "ok": true,
       "width": 650,
-      "height": 358
+      "height": 412
     },
     "sequence/seq-alt-else.mmd": {
       "ok": true,
       "width": 450,
-      "height": 403
+      "height": 457
     },
     "sequence/seq-opt.mmd": {
       "ok": true,
       "width": 650,
-      "height": 314
+      "height": 366
     },
     "sequence/seq-par.mmd": {
       "ok": true,
       "width": 650,
-      "height": 447
+      "height": 503
     },
     "sequence/seq-par-nested.mmd": {
       "ok": true,
       "width": 784,
-      "height": 409
+      "height": 451
     },
     "sequence/seq-critical.mmd": {
       "ok": true,
       "width": 459,
-      "height": 538
+      "height": 592
     },
     "sequence/seq-critical-plain.mmd": {
       "ok": true,
       "width": 450,
-      "height": 270
+      "height": 320
     },
     "sequence/seq-break.mmd": {
       "ok": true,
       "width": 784,
-      "height": 384
+      "height": 438
     },
     "sequence/seq-rect.mmd": {
       "ok": true,
       "width": 458,
-      "height": 498
+      "height": 558
     },
     "sequence/seq-comments.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-entity-codes.mmd": {
       "ok": true,
-      "width": 527,
-      "height": 259
+      "width": 526,
+      "height": 311
     },
     "sequence/seq-autonumber.mmd": {
       "ok": true,
       "width": 461,
-      "height": 432
+      "height": 488
     },
     "sequence/seq-autonumber-from.mmd": {
       "ok": true,
       "width": 450,
-      "height": 303
+      "height": 357
     },
     "sequence/seq-actor-menus.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-title.mmd": {
       "ok": true,
       "width": 450,
-      "height": 299
+      "height": 351
     },
     "sequence/seq-accessibility.mmd": {
       "ok": true,
       "width": 450,
-      "height": 259
+      "height": 311
     },
     "sequence/seq-semicolons.mmd": {
       "ok": true,
       "width": 650,
-      "height": 303
+      "height": 357
     },
     "sequence/seq-frontmatter.mmd": {
       "ok": true,
       "width": 450,
-      "height": 213
+      "height": 256
     },
     "kinds/sequence.mmd": {
       "ok": true,
       "width": 650,
-      "height": 347
+      "height": 403
     },
     "kinds/zenuml.mmd": {
       "ok": true,
@@ -2450,55 +2450,57 @@
     },
     "kinds/class.mmd": {
       "ok": true,
-      "width": 313,
-      "height": 378
+      "width": 289,
+      "height": 400
     },
     "kinds/state.mmd": {
       "ok": true,
-      "width": 157,
-      "height": 412
+      "width": 158,
+      "height": 437
     },
     "kinds/er.mmd": {
       "ok": true,
-      "width": 385,
-      "height": 470
+      "width": 259,
+      "height": 461
     },
     "kinds/requirement.mmd": {
       "ok": true,
-      "width": 423,
+      "width": 419,
       "height": 386
     },
     "kinds/c4.mmd": {
       "ok": true,
       "width": 784,
-      "height": 641
+      "height": 677
     },
     "kinds/block.mmd": {
       "ok": true,
-      "width": 294,
-      "height": 42
+      "width": 355,
+      "height": 50
     },
     "kinds/architecture.mmd": {
       "ok": true,
-      "width": 448,
+      "width": 446,
       "height": 463
     },
     "kinds/swimlane.mmd": {
       "ok": true,
-      "width": 215,
-      "height": 591
+      "width": 224,
+      "height": 637
     },
     "kinds/usecase.mmd": {
-      "ok": false,
-      "error": "UnknownDiagramError: No diagram type detected matching given configuration"
+      "ok": true,
+      "width": 374,
+      "height": 178
     },
     "kinds/agentflow.mmd": {
-      "ok": false,
-      "error": "UnknownDiagramError: No diagram type detected matching given configuration"
+      "ok": true,
+      "width": 250,
+      "height": 376
     },
     "kinds/eventmodeling.mmd": {
       "ok": true,
-      "width": 764,
+      "width": 760,
       "height": 470
     },
     "kinds/journey.mmd": {
@@ -2509,7 +2511,7 @@
     "kinds/timeline.mmd": {
       "ok": true,
       "width": 784,
-      "height": 416
+      "height": 422
     },
     "kinds/gantt.mmd": {
       "ok": true,
@@ -2518,23 +2520,23 @@
     },
     "kinds/gitgraph.mmd": {
       "ok": true,
-      "width": 369,
+      "width": 373,
       "height": 175
     },
     "kinds/mindmap.mmd": {
       "ok": true,
-      "width": 342,
-      "height": 417
+      "width": 331,
+      "height": 421
     },
     "kinds/treeview.mmd": {
       "ok": true,
-      "width": 121,
-      "height": 163
+      "width": 117,
+      "height": 174
     },
     "kinds/ishikawa.mmd": {
       "ok": true,
-      "width": 451,
-      "height": 579
+      "width": 445,
+      "height": 581
     },
     "kinds/kanban.mmd": {
       "ok": true,
@@ -2548,7 +2550,7 @@
     },
     "kinds/pie.mmd": {
       "ok": true,
-      "width": 605,
+      "width": 604,
       "height": 450
     },
     "kinds/quadrant.mmd": {
@@ -2593,8 +2595,8 @@
     },
     "kinds/railroad.mmd": {
       "ok": true,
-      "width": 469,
-      "height": 557
+      "width": 477,
+      "height": 578
     }
   }
 }

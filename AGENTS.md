@@ -65,6 +65,14 @@ For coding agents changing this repository. It follows the same habits as
   side. `scripts/compare.mjs` writes it. Mermaid's pictures are kept in `corpus/mermaid/` and drawn again only by
   `npm run compare`, which needs `mmdc` and Chrome; `npm run coverage` writes the page again from them, and the
   tests need neither.
+- `site/` and `scripts/website.mjs`: Merlive's own site, merlive.victorsaly.com. The script makes it from the
+  repository and nothing else, into `site/dist` (not kept): the docs from the Markdown already here and the few
+  pages in `site/pages/`, a kind's page from its section of `reference.md` and its rows of the corpus, the library
+  from the corpus and both drawings of every sample, and Try it, which runs the skill's own scripts in the
+  reader's browser (`site/assets/draw.mjs` is the command's deciding, without its disk; the tests hold the two to
+  each other). `site/merlive.design.json` is what `--setup` read from `site/assets/site.css`: the site's diagrams
+  are drawn in it. A new kind needs a line in `kinds` there. `npm run site:serve` to look, `npm run site:deploy`
+  to publish (by hand, as skills.victorsaly.com is).
 - `test/`: the pure files at 90% of lines or more, the command run for real into a temporary folder, and
   `skill.test.mjs` for the skill's own files and one version everywhere.
 
