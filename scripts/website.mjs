@@ -66,7 +66,7 @@ export const kinds = [
     timeline: { one: 'a timeline', declared: 'timeline', section: 'A timeline' },
     packet: { one: 'a packet', declared: 'packet-beta', section: 'A packet' },
   }[list] })),
-  { list: 'sequence', title: 'Sequence diagrams', one: 'a sequence diagram', declared: 'sequenceDiagram', section: 'A sequence diagram', how: 'Not boxes and links, so it has seven rules of its own: participants in one row an even step apart, one message to a row, words off every lifeline. Its page goes through the messages one at a time.' },
+  { list: 'sequence', title: 'Sequence diagrams', one: 'a sequence diagram', declared: 'sequenceDiagram', section: 'A sequence diagram', how: 'Not boxes and links, so it has seven rules of its own: participants in one row an even step apart, one message to a row, and every word clear of every lifeline. Mermaid draws a sequence well, and writes a message that passes a lifeline across it; that, a frame’s name clear of the lines, your site’s colours and a page that goes through the messages one at a time are what Merlive adds.' },
 ];
 
 /** The docs, in the order they are read: each group, and its pages by address and name. */
@@ -465,14 +465,18 @@ ${pairOf(r)}
     ({ path, title, description, html: markdown(fronted(read(file)).body, { link: linkFrom(file, samples) }).html, from: file });
 
   const reference = read('skills/merlive/reference.md');
-  const whole = (/** @type {string} */ list) => rows.find((r) => r.sample.file === `kinds/${list}.mmd`);
+  // The sample a kind is shown by. For most it is the one in the list of every kind; a sequence diagram is shown
+  // by a fuller one, since four messages between three participants give no line a lifeline to pass.
+  const shown = /** @type {Record<string,string>} */ ({ sequence: 'sequence/seq-whole.mmd' });
+  const whole = (/** @type {string} */ list) => rows.find((r) => r.sample.file === (shown[list] ?? `kinds/${list}.mmd`));
+  const tryAt = (/** @type {string} */ list) => whole(list)?.sample.file.replace(/\.mmd$/, '') ?? 'example/order-approval';
   /** A kind of diagram: what is read of it, from the reference, and every feature of it with how it came out. */
   const kindPage = (/** @type {typeof kinds[number]} */ k) => {
     const of = inList(k.list), top = whole(k.list);
     const table = `<div class="scroll"><table><thead><tr><th>Feature</th><th>Result</th><th>What is missing</th></tr></thead><tbody>${of.map((r) => `<tr><td><a href="/library/${k.list}#${nameOf(r.sample.file)}">${esc(r.sample.covers)}</a></td><td>${words[r.result]}</td><td>${esc(r.why.join('; '))}</td></tr>`).join('')}</tbody></table></div>`;
     const html = `<h1>${k.title}</h1>
 <p>${esc(k.how)}</p>
-<p>Declared with <code>${esc(k.declared)}</code>. Of ${plural(of.length, 'feature')} Mermaid documents for ${k.one}, ${short(of)}. <a href="/library/${k.list}">See all ${of.length} drawn both ways</a>, or <a href="/try#sample=${top ? `kinds/${k.list}` : 'example/order-approval'}">draw one yourself</a>.</p>
+<p>Declared with <code>${esc(k.declared)}</code>. Of ${plural(of.length, 'feature')} Mermaid documents for ${k.one}, ${short(of)}. <a href="/library/${k.list}">See all ${of.length} drawn both ways</a>, or <a href="/try#sample=${tryAt(k.list)}">draw one yourself</a>.</p>
 ${top ? pairOf(top, true) : examplePair}
 <h2 id="what-is-read"><a href="#what-is-read">What is read</a></h2>
 ${markdown(sectionOf(reference, `## ${k.section}`), { link: linkFrom('skills/merlive/reference.md', samples), used: new Set(['what-is-read', 'feature-by-feature']) }).html}
@@ -575,7 +579,7 @@ ${shelves.map((s) => `<li><a href="/library/${s.list}"><b>${esc(s.title)}</b><sp
 <p>Paste a block of Mermaid. Mermaid ${esc(web.mermaid)} draws it as it comes. Merlive ${esc(version)} places it by rule, with the same scripts the skill runs, and says which rules it checked. Your Mermaid is drawn in your browser and sent nowhere.</p></div>
 <div class="try" id="try" data-mermaid="${esc(web.mermaid)}" data-version="${esc(version)}">
 <div class="try-source">
-<div class="try-row"><label for="sample">Start from</label><select id="sample">${pick('example/order-approval', 'Purchase order approval, a flowchart')}${kinds.filter((k) => whole(k.list)).map((k) => pick(`kinds/${k.list}`, `${whole(k.list)?.sample.covers}`)).join('')}<optgroup label="Kinds Merlive leaves as Mermaid">${leftOnes.map((r) => pick(r.sample.file.replace(/\.mmd$/, ''), r.sample.covers)).join('')}</optgroup></select></div>
+<div class="try-row"><label for="sample">Start from</label><select id="sample">${pick('example/order-approval', 'Purchase order approval, a flowchart')}${kinds.filter((k) => whole(k.list)).map((k) => pick(tryAt(k.list), k.title.replace(/s$/, '').replace(/^(.)/, (c) => `A${/^[AEIOU]/.test(c) ? 'n' : ''} ${c.toLowerCase()}`).replace(/^A c4/, 'A C4'))).join('')}<optgroup label="Kinds Merlive leaves as Mermaid">${leftOnes.map((r) => pick(r.sample.file.replace(/\.mmd$/, ''), r.sample.covers)).join('')}</optgroup></select></div>
 <label for="source">Your Mermaid</label>
 <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(example.source)}</textarea>
 <div class="try-row"><button type="button" class="button" id="share">Copy a link to this diagram</button><span class="said" id="shared" aria-live="polite"></span></div>

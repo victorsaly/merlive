@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant Buyer
+  participant ERP
+  participant Warehouse
+  participant Supplier
+  Buyer->>ERP: Raise order
+  activate ERP
+  ERP->>ERP: Check the budget
+  ERP->>Warehouse: Is it in stock?
+  alt In stock
+    Warehouse-->>ERP: Ships today
+  else Out of stock
+    ERP->>Supplier: Order more
+    Supplier-->>ERP: Ships next week
+  end
+  Note over ERP,Warehouse: Both keep a copy of the order
+  ERP-->>Buyer: Order confirmed
+  deactivate ERP
+  Buyer->>Warehouse: Where is my order now?
+  Warehouse-->>Buyer: On the van
