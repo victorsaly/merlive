@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.6.1 (unreleased)
+## 0.6.2 (unreleased)
+
+- **A sequence diagram is shown by a sample that has something to show**: `seq-whole`, new in the corpus, has a
+  participant at work, a message to itself, one way or another, a note, and two messages that pass a lifeline.
+  Mermaid 12 writes those across the line and Merlive keeps them clear (S3), which the four messages the site
+  showed before gave neither a chance to do. It heads the docs' page for sequence diagrams and is what Try it
+  starts a sequence from.
+- **"Why not a theme" says where the call is close**: Mermaid draws a sequence well. What Merlive adds there, and
+  the one thing Mermaid has that Merlive does not (a colour for each participant), are said beside both drawings.
+- **Every claim about Mermaid's own drawing was read again against Mermaid 12's pictures.** All hold but one:
+  a block that holds others has no name in Mermaid 12 either, where the corpus said "Mermaid 11".
+- The skill itself draws nothing differently.
+
+## 0.6.1 (2026-11-29)
 
 - **The drag between two drawings is the whole width of the page and starts down the middle of both**: the box
   had shrunk to the wider drawing and sat at the left, its two names lying on each other. Its handle's grip is

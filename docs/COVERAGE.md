@@ -18,7 +18,7 @@ The syntax pages of mermaid-js/mermaid at 6374e52 (2026-11-23): one row for ever
 - **Kanban boards:** of 25 features, 17 are drawn as written, 8 are drawn less something, 0 are only partly read, 0 are refused.
 - **Timelines:** of 29 features, 29 are drawn as written, 0 are drawn less something, 0 are only partly read, 0 are refused.
 - **Packets:** of 22 features, 22 are drawn as written, 0 are drawn less something, 0 are only partly read, 0 are refused.
-- **Sequence diagrams:** of 42 features, 40 are drawn as written, 2 are drawn less something, 0 are only partly read, and 0 are refused.
+- **Sequence diagrams:** of 43 features, 41 are drawn as written, 2 are drawn less something, 0 are only partly read, and 0 are refused.
 - **Every kind of diagram:** of 32, 12 drawn (those with their own lists above), and 20 left as Mermaid and named.
 
 ## Flowcharts, feature by feature
@@ -399,7 +399,7 @@ placed on that grid, each block in the cell its author gave it.
 | space:3 between two joined blocks: more room for the same link | Drawn |  | [source](../corpus/block/block-space-wide.mmd) | [picture](../corpus/drawn/block-space-wide.svg) |
 | Every shape of a block, joined in a chain | Drawn, less something | A block with round corners is a box, and a circle is a pill, as in a flowchart | [source](../corpus/block/block-shapes.mmd) | [picture](../corpus/drawn/block-shapes.svg) |
 | A block that holds others: a group | Drawn |  | [source](../corpus/block/block-nested.mmd) | [picture](../corpus/drawn/block-nested.svg) |
-| A block that holds others, with a name and columns of its own | Drawn, less something | Merlive draws the name its author gave the block; Mermaid 11 draws none | [source](../corpus/block/block-nested-label.mmd) | [picture](../corpus/drawn/block-nested-label.svg) |
+| A block that holds others, with a name and columns of its own | Drawn, less something | Merlive draws the name its author gave the block; Mermaid draws none | [source](../corpus/block/block-nested-label.mmd) | [picture](../corpus/drawn/block-nested-label.svg) |
 | A block that holds others and has no id | Drawn |  | [source](../corpus/block/block-nested-anonymous.mmd) | [picture](../corpus/drawn/block-nested-anonymous.svg) |
 | Blocks that hold others, inside one that holds them | Drawn |  | [source](../corpus/block/block-nested-deep.mmd) | [picture](../corpus/drawn/block-nested-deep.svg) |
 | Links to and from a block that holds others: joined to what is inside it | Drawn |  | [source](../corpus/block/block-nested-link.mmd) | [picture](../corpus/drawn/block-nested-link.svg) |
@@ -613,6 +613,7 @@ and every rule in [SEQUENCE.md](SEQUENCE.md) passes.
 | A title and a description for readers who cannot see it | Drawn |  | [source](../corpus/sequence/seq-accessibility.mmd) | [picture](../corpus/drawn/seq-accessibility.svg) |
 | Statements parted by semicolons | Drawn |  | [source](../corpus/sequence/seq-semicolons.mmd) | [picture](../corpus/drawn/seq-semicolons.svg) |
 | A title and settings in front matter | Drawn, less something | Mermaid's own settings are read past: the look and the numbering are the design's and the diagram's own | [source](../corpus/sequence/seq-frontmatter.mmd) | [picture](../corpus/drawn/seq-frontmatter.svg) |
+| A whole sequence: a participant at work, a message to itself, one way or another, a note, and messages that pass a lifeline | Drawn |  | [source](../corpus/sequence/seq-whole.mmd) | [picture](../corpus/drawn/seq-whole.svg) |
 
 ## Other kinds of diagram
 

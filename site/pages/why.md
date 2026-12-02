@@ -42,6 +42,24 @@ dagre, and its lines turn at right angles now where they used to curve. The draw
 still an engine for graphs in general: it does not know which path a reader should find first, it does not
 make boxes one size, and nothing checks what it made.
 
+## A sequence diagram is a closer call
+
+Mermaid draws a sequence diagram well, and version 12 better than before: every participant in a colour of its
+own, at the head and at the foot. Here the difference is smaller, and it is in the words.
+
+::pair seq-whole
+
+- **Mermaid writes a message across the lifelines it passes.** "Where is my order now?" has ERP's line through
+  it, and so has "On the van". "Check the budget" lies on the line of the participant that says it.
+- **A frame's name sits where the lines are.** "Out of stock" is written over the warehouse's line.
+- **Merlive keeps every word clear of every lifeline** (rule S3), gives a frame's name a row of its own, and sets
+  participants an even step apart. A diagram where the words cannot be kept clear is refused, and says why.
+- **What Mermaid has and Merlive does not**: a colour for each participant. Merlive's are your site's, so
+  participants are told apart by their names.
+
+Its page goes through the messages one at a time, which a picture cannot.
+[The seven rules for a sequence diagram](/docs/sequence-rules).
+
 ## So Merlive places, by rules it checks
 
 | What you want | A theme | Merlive |

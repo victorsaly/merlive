@@ -5137,7 +5137,7 @@
       "has": [
         "Back office"
       ],
-      "loses": "Merlive draws the name its author gave the block; Mermaid 11 draws none"
+      "loses": "Merlive draws the name its author gave the block; Mermaid draws none"
     },
     {
       "file": "block/block-nested-anonymous.mmd",
@@ -8537,6 +8537,22 @@
       "messages": 2,
       "title": "Raising an order",
       "loses": "Mermaid's own settings are read past: the look and the numbering are the design's and the diagram's own"
+    },
+    {
+      "file": "sequence/seq-whole.mmd",
+      "covers": "A whole sequence: a participant at work, a message to itself, one way or another, a note, and messages that pass a lifeline",
+      "participants": 4,
+      "messages": 9,
+      "blocks": 1,
+      "notes": 1,
+      "bars": 1,
+      "has": [
+        "Check the budget",
+        "In stock",
+        "Out of stock",
+        "Both keep a copy of the order",
+        "Where is my order now?"
+      ]
     }
   ]
 }

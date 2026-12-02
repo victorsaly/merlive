@@ -29,8 +29,8 @@ body[data-show="drawn"] article:not([data-result="drawn"]),body[data-show="drawn
 <body data-show="all">
 <main>
 <h1>Mermaid and Merlive, side by side</h1>
-<p class="lede">Every sample in the corpus, drawn twice: by Mermaid's own command (mermaid-cli 12.2.0) and by Merlive. Of 520 samples, Merlive draws 499 whole and 1 in part; Mermaid itself could not draw 3. <code>npm run coverage</code> draws Merlive's side again, <code>npm run compare</code> Mermaid's.</p>
-<div class="filters"><button type="button" data-show="all" aria-pressed="true">All <b>520</b></button><button type="button" data-show="drawn" aria-pressed="false">Drawn <b>397</b></button><button type="button" data-show="less" aria-pressed="false">Drawn, less something <b>102</b></button><button type="button" data-show="partly" aria-pressed="false">Partly read <b>1</b></button><button type="button" data-show="refused" aria-pressed="false">Refused <b>0</b></button><button type="button" data-show="left" aria-pressed="false">Left as Mermaid <b>20</b></button></div>
+<p class="lede">Every sample in the corpus, drawn twice: by Mermaid's own command (mermaid-cli 12.2.0) and by Merlive. Of 521 samples, Merlive draws 500 whole and 1 in part; Mermaid itself could not draw 3. <code>npm run coverage</code> draws Merlive's side again, <code>npm run compare</code> Mermaid's.</p>
+<div class="filters"><button type="button" data-show="all" aria-pressed="true">All <b>521</b></button><button type="button" data-show="drawn" aria-pressed="false">Drawn <b>398</b></button><button type="button" data-show="less" aria-pressed="false">Drawn, less something <b>102</b></button><button type="button" data-show="partly" aria-pressed="false">Partly read <b>1</b></button><button type="button" data-show="refused" aria-pressed="false">Refused <b>0</b></button><button type="button" data-show="left" aria-pressed="false">Left as Mermaid <b>20</b></button></div>
 <section><h2>Flowcharts, feature by feature</h2>
 <article class="card" data-result="drawn">
 <h3>A flowchart, declared with &quot;flowchart&quot;</h3>
@@ -3975,7 +3975,7 @@ architecture-beta
 </article>
 <article class="card" data-result="less">
 <h3>A block that holds others, with a name and columns of its own</h3>
-<p class="result"><b>Drawn, less something</b> <span class="why">Merlive draws the name its author gave the block; Mermaid 11 draws none</span></p>
+<p class="result"><b>Drawn, less something</b> <span class="why">Merlive draws the name its author gave the block; Mermaid draws none</span></p>
 <div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/block-nested-label.png" width="196" height="130" style="--w:196" alt="A block that holds others, with a name and columns of its own, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/block-nested-label.svg" width="196" height="296" style="--w:196" alt="A block that holds others, with a name and columns of its own, as Merlive draws it"></div></figure></div>
 <details><summary>Source</summary><pre>block
   columns 1
@@ -6109,6 +6109,32 @@ config:
 sequenceDiagram
   Buyer-&gt;&gt;ERP: Raise order
   ERP--&gt;&gt;Buyer: Order number
+</pre></details>
+</article>
+<article class="card" data-result="drawn">
+<h3>A whole sequence: a participant at work, a message to itself, one way or another, a note, and messages that pass a lifeline</h3>
+<p class="result"><b>Drawn</b></p>
+<div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/seq-whole.png" width="784" height="749" style="--w:784" alt="A whole sequence: a participant at work, a message to itself, one way or another, a note, and messages that pass a lifeline, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/seq-whole.svg" width="728" height="687" style="--w:728" alt="A whole sequence: a participant at work, a message to itself, one way or another, a note, and messages that pass a lifeline, as Merlive draws it"></div></figure></div>
+<details><summary>Source</summary><pre>sequenceDiagram
+  participant Buyer
+  participant ERP
+  participant Warehouse
+  participant Supplier
+  Buyer-&gt;&gt;ERP: Raise order
+  activate ERP
+  ERP-&gt;&gt;ERP: Check the budget
+  ERP-&gt;&gt;Warehouse: Is it in stock?
+  alt In stock
+    Warehouse--&gt;&gt;ERP: Ships today
+  else Out of stock
+    ERP-&gt;&gt;Supplier: Order more
+    Supplier--&gt;&gt;ERP: Ships next week
+  end
+  Note over ERP,Warehouse: Both keep a copy of the order
+  ERP--&gt;&gt;Buyer: Order confirmed
+  deactivate ERP
+  Buyer-&gt;&gt;Warehouse: Where is my order now?
+  Warehouse--&gt;&gt;Buyer: On the van
 </pre></details>
 </article>
 </section>

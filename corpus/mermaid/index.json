@@ -2438,6 +2438,11 @@
       "width": 450,
       "height": 256
     },
+    "sequence/seq-whole.mmd": {
+      "ok": true,
+      "width": 784,
+      "height": 749
+    },
     "kinds/sequence.mmd": {
       "ok": true,
       "width": 650,

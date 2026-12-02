@@ -251,6 +251,22 @@ describe('the site, built', () => {
     assert.ok('drawn/docs-1.html' in files && 'drawn/docs-lines-1.svg' in files);
   });
 
+  it('shows a sequence by the sample with messages that pass a lifeline, and every other kind by its own', () => {
+    const page = files['docs/sequence.html'], pick = files['try.html'];
+    assert.ok(page.includes('src="/library/mermaid/seq-whole.png"') && page.includes('src="/library/merlive/seq-whole.svg"'), 'both drawings of seq-whole head the page');
+    assert.ok(page.includes('href="/try#sample=sequence/seq-whole"'), 'and "draw one yourself" starts from it');
+    assert.ok(pick.includes('<option value="sequence/seq-whole">A sequence diagram</option>'));
+    assert.doesNotMatch(pick, /<option value="kinds\/sequence">/);
+    for (const { list } of kinds.filter((k) => !['flowchart', 'sequence'].includes(k.list))) {
+      assert.ok(files[`docs/${list}.html`].includes(`href="/try#sample=kinds/${list}"`), `${list} is drawn from its own sample`);
+      assert.ok(pick.includes(`<option value="kinds/${list}">`), `${list} is in the list to start from`);
+    }
+    assert.ok(files['docs/flowchart.html'].includes('href="/try#sample=example/order-approval"'));
+    // Whatever a page sends Try it to start from is a sample the site carries.
+    for (const f of pages) for (const [, sample] of files[f].matchAll(/\/try#sample=([\w/-]+)/g)) assert.ok(carried.has(`library/source/${sample}.mmd`), `${f} starts Try it from ${sample}`);
+    for (const [, sample] of pick.matchAll(/<option value="([\w-]+\/[\w-]+)">/g)) assert.ok(carried.has(`library/source/${sample}.mmd`), `the list offers ${sample}`);
+  });
+
   it('marks where a reader is, and refuses a page that asks for what is not there', () => {
     assert.match(files['docs/why.html'], /<a href="\/docs\/why" aria-current="page">Why not a theme<\/a>/);
     assert.match(files['library/state.html'], /<a href="\/library" aria-current="true">Library<\/a>/);

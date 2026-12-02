@@ -5,7 +5,7 @@ done, what is half done and how to finish it, what waits on Victor, and what was
 [ROADMAP.md](ROADMAP.md) is where Merlive is going; this is where it is. Change this page in the same pull
 request as the work it describes: a plan nobody keeps is worse than none.
 
-Last brought up to date: 29 November 2026, as 0.6.1 was begun.
+Last brought up to date: 30 November 2026, as 0.6.2 was begun.
 
 ## Released
 
@@ -278,11 +278,25 @@ drag between the two drawings as Cloisto has.
 - What it does not have yet: a share card (the pages carry no `og:image`); a search over the docs; Mermaid's
   other layout engine on Try it, to show what ELK changes and does not.
 
-**0.6.1** (not released yet), the pull request from the branch `site-drag`, from Victor looking at the site: the
+**0.6.1** (29 November 2026), pull request 24 from the branch `site-drag`, from Victor looking at the site: the
 drag between two drawings is the whole width of the page and starts down the middle; and Try it reads five
 example sites (`site/assets/sites.mjs`). He asked for "themes, five types"; asked which, he chose example sites
 read as setup reads one, so the rule holds that Merlive has no palettes to pick from. They are on the site only:
 the skill has none.
+
+**0.6.2** (not released yet), the pull request from the branch `mermaid-12-claims`: what is said of Mermaid, read
+again against Mermaid 12.
+- Looked at beside Mermaid 12's pictures: the state choice, class classifiers, the requirement's crossed ring, C4
+  boundaries, an architecture service with no title, a nested block, kanban priorities, a mindmap's class, and
+  eight sequence samples. Every claim in the corpus, PLACEMENT.md and SEQUENCE.md holds but one ("Mermaid 11
+  draws none" of a nested block's name: 12 draws none either).
+- Sequence diagrams are where Mermaid 12 is closest. What is still true: it writes a message across the lifelines
+  it passes and a frame's name over the lines (S3 is the rule it breaks), and nested frames nearly touch (S4).
+  What it has and Merlive has not: a colour for each participant, and a destroyed participant drawn again where
+  it ends. `seq-whole` was added to the corpus to show the first two, since `kinds/sequence.mmd` shows neither;
+  `shown` in website.mjs names it as the sample a sequence is shown by. Its Mermaid picture was drawn alone, with
+  the same command `npm run compare` runs.
+- Not looked at one by one: the other four hundred pairs. `corpus/compare.html` is where to.
 
 ## Waiting on Victor
 
