@@ -11,6 +11,7 @@ import { gridMeasure } from './grid.mjs';
 export const limits = {
   linksPerCrossing: 8, // one crossing is allowed for every eight links; fewer than eight links, none but those the diagram forces
   boxGap: 16, // the least room between two boxes
+  head: 9, // px an arrowhead is wide, as render.mjs draws it: what two lines' ends on one side must clear
 };
 
 const overlap = (/** @type {{x:number,y:number,w:number,h:number}} */ a, /** @type {{x:number,y:number,w:number,h:number}} */ b, gap = 0) =>
@@ -206,6 +207,36 @@ export function score(model, lay, design) {
     }
   }
   add('P8', "A group's name can be read", struck, lay.groups.length ? `${lay.groups.length} clear of lines, or on a plate` : 'no groups');
+
+  // P9: two lines that end on one side of a box closer than an arrowhead is wide, either of them with an
+  // arrowhead there, have it lying on the other, and read as one thick line. Which side an end is on is the way its last stretch runs, so a
+  // rhombus or a pill, whose outline is inside its box, is read as a box is.
+  /** @type {Map<string, {at:number, marked:boolean}[]>} */
+  const sides = new Map();
+  const shapeOf = new Map(model.nodes.map((n) => [n.id, n.shape]));
+  for (const e of model.edges) {
+    const pts = lay.edges[e.id]?.points ?? [];
+    if (pts.length < 2 || e.from === e.to) continue;
+    for (const [id, tip, before, mark] of /** @type {[string, {x:number,y:number}, {x:number,y:number}, string][]} */ ([[e.from, pts[0], pts[1], e.tail], [e.to, pts[pts.length - 1], pts[pts.length - 2], e.head]])) {
+      // A junction is a point and a fork or a join is a bar: lines gather on them because that is what they say.
+      if (shapeOf.get(id) === 'point' || shapeOf.get(id) === 'bar') continue;
+      const flat = Math.abs(tip.x - before.x) > Math.abs(tip.y - before.y);
+      const side = flat ? (before.x < tip.x ? 'left' : 'right') : before.y < tip.y ? 'top' : 'bottom';
+      const key = `${id}|${side}`;
+      sides.set(key, [...(sides.get(key) ?? []), { at: flat ? tip.y : tip.x, marked: mark !== 'none' }]);
+    }
+  }
+  /** @type {string[]} */
+  const crowded = [];
+  for (const [key, ends] of sides) {
+    ends.sort((a, b) => a.at - b.at);
+    // Two bare ends side by side are two thin lines, told apart as they are; it is a mark that needs the room.
+    const least = Math.min(Infinity, ...ends.slice(1).flatMap((en, i) => (en.marked || ends[i].marked ? [en.at - ends[i].at] : [])));
+    if (least >= measure.portClear - 0.05) continue;
+    const name = label(key.split('|')[0]);
+    crowded.push(`${ends.length} lines meet one side of "${name}" ${Math.round(least * 10) / 10}px apart; an arrowhead is ${limits.head}px wide, so they keep ${measure.portClear}px: link some of them to a box of their own first, which links to "${name}"`);
+  }
+  add('P9', 'Lines that meet one side of a box keep apart', crowded, 'none closer than an arrowhead');
 
   // D1, D2: the sums are in design.mjs, where the setup page uses them too.
   const kinds = [...new Set([...model.nodes.map((n) => n.kind), ...model.edges.flatMap((e) => (e.kind ? [e.kind] : []))])];

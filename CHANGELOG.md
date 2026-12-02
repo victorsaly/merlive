@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.6.3 (unreleased)
+## 0.6.4 (unreleased)
+
+- **A new rule, P9: lines that meet one side of a box keep apart.** Seven boxes linked into one had six of their
+  lines squeezed onto one 44 px side of it, 5.5 px apart, the arrowheads lying on each other, and every rule
+  passed. Two lines on one side, either with an arrowhead there, now keep 10 px (an arrowhead and a line's
+  width), and the check says so. Two bare ends, as a mindmap's branches have, are left as they were.
+- **A side too full gives some of its lines to another side.** The nearest come across in the room before the
+  box and in by its end, the rest in by its side; and a crowded side lets its lines out toward its corners
+  first. A line is only moved where that adds no crossing, puts no line through a box and lays none on another.
+  No picture in the corpus changes: none of its samples had marked ends that close.
+- **What cannot be kept apart is refused**, as with any rule: twenty boxes into one says which box, how close,
+  and to link some of them to a box of their own first. A junction and a fork or join are not held to it: lines
+  gather on a point and on a bar because that is what they are.
+
+## 0.6.3 (2026-12-02)
 
 - **Setup no longer takes a line for a shadow.** A site that underlines a word with a shadow drawn inside it
   (`box-shadow: inset 0 -6px 0`), or rings what has the focus (`0 0 0 3px`), was read as a site with shadows and

@@ -162,6 +162,26 @@ the line passes behind it.
 
 A grid places its frames' names the same way.
 
+## P9. Lines that meet one side of a box keep apart
+
+Two lines that end on one side of a box, either of them with an arrowhead or another mark at that end, are at
+least 10 px apart: an arrowhead is 9 px wide, so nearer than that it lies on the other line and the two read as
+one thick line. Two bare ends side by side are two thin lines and are told apart as they are (P5 keeps them off
+one path). A side shares its middle among its lines first
+(P5's ports), and when that is not room enough lets them out toward its corners, to 10 px from each. When a side
+is still too full, some of its lines go to another: a line that came along the flow and in by the side comes
+across in the room before the box and in by its end, the nearest first, so none has to cross another. A line is
+only moved where that puts no line through a box, adds no crossing and lays no line on another.
+
+A junction is a point and a fork or a join is a bar. Lines gather on them because that is what they say, so
+they are not held to this.
+
+- **Pass:** seven boxes linked into one: three of the lines come in by its side, three by its end beside the
+  main path's, each 13 px from the next.
+- **Fail:** twenty boxes linked into one, four lines 9 px apart on one side.
+- **What to do when it fails:** link some of the boxes to a box of their own first, and that box to the one
+  they all went to; or put them in a group and link the group's last box.
+
 ## On a grid its author placed
 
 A block diagram is the one kind whose author says where each box goes: a grid of columns, filled row by row. Where
