@@ -5,7 +5,7 @@ done, what is half done and how to finish it, what waits on Victor, and what was
 [ROADMAP.md](ROADMAP.md) is where Merlive is going; this is where it is. Change this page in the same pull
 request as the work it describes: a plan nobody keeps is worse than none.
 
-Last brought up to date: 30 November 2026, as 0.6.2 was begun.
+Last brought up to date: 2 December 2026, as 0.6.3 was begun.
 
 ## Released
 
@@ -261,9 +261,8 @@ a page that draws Mermaid both ways, a library of every before and after, docs a
 drag between the two drawings as Cloisto has.
 - **Try it** (`site/assets/try.mjs`) loads the skill's scripts as they are (all but the command are pure, so a
   browser runs them) and Mermaid's own from jsDelivr, at the one release named in `web.mermaid`.
-  `site/assets/draw.mjs` is the command's deciding without its disk, and `test/website.test.mjs` holds its page and
-  picture to the command's, byte for byte. It is a second copy of about twenty lines of `run()` in merlive.mjs:
-  the command could use it too, which would make it one. Not done here, since another branch had merlive.mjs open.
+  It decides with `draw.mjs`, the script the command decides with (one since 0.6.3; before, the site kept a
+  copy), and `test/website.test.mjs` holds its page and picture to the command's, byte for byte.
 - **The docs** are the Markdown already here, shown, with six pages written for the site in `site/pages/`. Those
   may ask for a section of another file (`::from`), so nothing is written twice. A kind's page is its section of
   `reference.md` and its rows of the corpus.
@@ -272,10 +271,7 @@ drag between the two drawings as Cloisto has.
 - **Mermaid's side was 11.16 and is now 12.4** (`npm run compare`, with mermaid-cli 12.2.0). Mermaid 12 draws
   lines at right angles and boxes with a shadow, so "long curved lines" is no longer true of it and is no longer
   said. A rhombus twice the size of the boxes, a main path that wanders and boxes of every size still are.
-- Found on the way, not fixed: setup takes an `inset` box-shadow for a shadow, so a flat site that draws a rule
-  with one gets `depth: soft` (this site's design was set to `flat` by hand; skills.victorsaly.com's was read
-  the same way). An inset shadow lifts nothing off the page: `readingOf` in site.mjs should pass it by.
-- What it does not have yet: a share card (the pages carry no `og:image`); a search over the docs; Mermaid's
+- What it does not have yet: a search over the docs; Mermaid's
   other layout engine on Try it, to show what ELK changes and does not.
 
 **0.6.1** (29 November 2026), pull request 24 from the branch `site-drag`, from Victor looking at the site: the
@@ -284,7 +280,7 @@ example sites (`site/assets/sites.mjs`). He asked for "themes, five types"; aske
 read as setup reads one, so the rule holds that Merlive has no palettes to pick from. They are on the site only:
 the skill has none.
 
-**0.6.2** (not released yet), the pull request from the branch `mermaid-12-claims`: what is said of Mermaid, read
+**0.6.2** (2 December 2026), pull request 25 from the branch `mermaid-12-claims`: what is said of Mermaid, read
 again against Mermaid 12.
 - Looked at beside Mermaid 12's pictures: the state choice, class classifiers, the requirement's crossed ring, C4
   boundaries, an architecture service with no title, a nested block, kanban priorities, a mindmap's class, and
@@ -297,6 +293,20 @@ again against Mermaid 12.
   `shown` in website.mjs names it as the sample a sequence is shown by. Its Mermaid picture was drawn alone, with
   the same command `npm run compare` runs.
 - Not looked at one by one: the other four hundred pairs. `corpus/compare.html` is where to.
+
+**0.6.3** (not released yet), the pull request from the branch `small-fixes-0.6.3`: four small things left over.
+- Setup read a line for a shadow. `lifts` in site.mjs now counts a `box-shadow` only when a layer of it is
+  outside the box and moved or blurred, so an underline drawn with `inset` and a focus ring are passed by. The
+  site's own design file, set to `flat` by hand, is now what setup writes. skills.victorsaly.com's was read the
+  same way and has not been made again.
+- The command's deciding was written twice, in merlive.mjs and in `site/assets/draw.mjs`. It is once now, in
+  `skills/merlive/scripts/draw.mjs`, which both ask. `after` is what it says of a block it leaves in the
+  command's words, and `left` the same as a sentence of its own, for the page.
+- The site has a share card: `scripts/card.mjs` draws `site/assets/card.png` with Chrome, in the light look
+  whatever the machine is set to, and every page names it. It shows the example, so draw it again when the
+  example or the look changes.
+- The About box of the repository on GitHub was filled in on 2 December 2026 (description, the site's address
+  and topics). It is not in the repository, so nothing here checks it.
 
 ## Waiting on Victor
 
@@ -332,11 +342,6 @@ again against Mermaid 12.
   `npm run build` (the Merlive page has never been built: it could not be, where it was written),
   `npm run cards` (the share card `public/og/merlive.png` is missing and the hub's card shows two skills), and
   `npm run deploy` (the site deploys by hand, so skills.victorsaly.com does not show Merlive until then).
-- **The About box** of the Merlive repository on GitHub is empty. Description: "Your Mermaid diagrams, placed by
-  rule and made live. Turns the Mermaid already in your Markdown into well placed, interactive diagrams in your
-  own design, as an agent skill for Claude Code, Codex, Cursor and OpenCode." Website:
-  `https://merlive.victorsaly.com`, once it is published. Topics: agent-skill, agent-skills, claude-code, codex, cursor,
-  mermaid, diagrams, flowchart, markdown, documentation, visualization.
 - **His own diagrams turn.** A flow written left to right and wider than 1,100 px is now drawn top to bottom. Nine
   of the fifteen diagrams in his blog and the business-analyst demo do. He has not said whether the blog's should
   (`%% turn: no` keeps one as written).

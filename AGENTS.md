@@ -9,6 +9,9 @@ For coding agents changing this repository. It follows the same habits as
   lines); anything only some diagrams need goes in `reference.md`, linked from SKILL.md and linking nowhere.
 - `skills/merlive/scripts/merlive.mjs`: the command. The only file that reads and writes the disk, and the only
   one that goes to the network (setup, reading a site). Everything it decides with is in the pure files.
+- `skills/merlive/scripts/draw.mjs`: one block of Mermaid read, placed, checked and drawn, with what to say of
+  it. The command asks it and writes files; the site's Try it page asks it in a browser. Neither decides for
+  itself. Pure.
 - `skills/merlive/scripts/parse.mjs`: Mermaid text to a model, and the Mermaid blocks of a Markdown file. Says
   what it did not read. Pure.
 - `skills/merlive/scripts/state.mjs`: a state diagram's lines, read into the model a flowchart gives, with the
@@ -69,8 +72,8 @@ For coding agents changing this repository. It follows the same habits as
   repository and nothing else, into `site/dist` (not kept): the docs from the Markdown already here and the few
   pages in `site/pages/`, a kind's page from its section of `reference.md` and its rows of the corpus, the library
   from the corpus and both drawings of every sample, and Try it, which runs the skill's own scripts in the
-  reader's browser (`site/assets/draw.mjs` is the command's deciding, without its disk; the tests hold the two to
-  each other). `site/merlive.design.json` is what `--setup` read from `site/assets/site.css`: the site's diagrams
+  reader's browser (the same `draw.mjs` the command decides with). `scripts/card.mjs` draws the picture a link
+  to the site shows (`npm run site:card`, which needs Chrome; the picture is kept, so the build does not). `site/merlive.design.json` is what `--setup` read from `site/assets/site.css`: the site's diagrams
   are drawn in it. A new kind needs a line in `kinds` there. `npm run site:serve` to look, `npm run site:deploy`
   to publish (by hand, as skills.victorsaly.com is).
 - `test/`: the pure files at 90% of lines or more, the command run for real into a temporary folder, and

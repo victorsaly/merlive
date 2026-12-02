@@ -9,15 +9,12 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { blocksOf, parse } from './parse.mjs';
 import { layout } from './layout.mjs';
-import { designFrom, designWith } from './design.mjs';
-import { score } from './score.mjs';
-import { page, picture } from './render.mjs';
-import { layoutSequence, scoreSequence } from './sequence.mjs';
-import { sequencePage, sequencePicture } from './sequence-render.mjs';
+import { designFrom } from './design.mjs';
+import { draw } from './draw.mjs';
 import { designOf, readingOf, stylesheetsOf } from './site.mjs';
 import { sample, setupPage } from './setup.mjs';
 
-export const version = '0.6.2';
+export const version = '0.6.3';
 export const here = dirname(fileURLToPath(import.meta.url));
 
 // What each way of ending means, so an agent can act on the number alone.
@@ -257,41 +254,26 @@ export async function run(argv, io = {}) {
   blocks.forEach((block, i) => {
     const number = i + 1;
     if (o.only && o.only !== number) return;
-    const model = parse(block.source);
-    // A sequence diagram is read, placed, checked and drawn by sequence.mjs; from here on it goes the same way.
-    const seq = /** @type {string} */ (model.type) === 'sequence' ? /** @type {import('./sequence.mjs').SequenceModel} */ (/** @type {unknown} */ (model)) : null;
-    // A diagram whose reader left it says why itself: a block diagram whose meaning is in its grid, say.
-    if (!seq && model.left) return say(`left as Mermaid: block ${number} (line ${block.line}): ${model.left}`);
-    if (!seq && model.type !== 'flowchart') return say(`left as Mermaid: block ${number} (line ${block.line}) is a ${model.kindOfDiagram || 'blank block'}, and Merlive draws flowcharts, state, class, entity, requirement, C4, architecture, block and sequence diagrams, mindmaps, kanban boards, timelines and packets for now`);
-    if (seq ? !seq.participants.length : !model.nodes.length) return say(`left as Mermaid: block ${number} (line ${block.line}) has no ${seq ? 'participants' : 'boxes'}`);
+    const d = draw(block.source, design, { title: block.title, untitled: stem, version });
+    if (d.left) return say(`left as Mermaid: block ${number} (line ${block.line})${d.after}`);
+    for (const w of d.notes) say(`  note, block ${number}: ${w}`);
 
-    const lay = seq ? /** @type {any} */ (layoutSequence(seq)) : layout(model);
-    // The project's design, and the nearest of its colours for any class this diagram's author made up.
-    const drawnIn = seq ? design : designWith(design, model);
-    const result = seq ? scoreSequence(seq, lay, drawnIn) : score(model, lay, drawnIn);
-    const crossings = result.checks.find((c) => c.id === 'P4')?.detail ?? '';
-    const facts = seq
-      ? `${seq.participants.length} participants, ${seq.items.filter((i) => i.type === 'message').length} messages, ${design.name} design`
-      : `${model.nodes.length} boxes, ${model.edges.length} links, ${crossings}, ${design.name} design`;
-    for (const w of [...model.warnings, ...lay.warnings]) say(`  note, block ${number}: ${w}`);
-
-    if (!result.pass) {
+    if (!d.pass) {
       broke++;
-      say(`${o.force && !o.check ? 'drawn anyway' : 'not drawn'}: block ${number} (line ${block.line}) breaks ${result.checks.filter((c) => !c.ok).length} of its rules`);
-      for (const c of result.checks.filter((x) => !x.ok)) say(`  ${c.id} ${c.rule}: ${c.detail}`);
+      const broken = d.checks.filter((c) => !c.ok);
+      say(`${o.force && !o.check ? 'drawn anyway' : 'not drawn'}: block ${number} (line ${block.line}) breaks ${broken.length} of its rules`);
+      for (const c of broken) say(`  ${c.id} ${c.rule}: ${c.detail}`);
       if (!o.force || o.check) return;
     }
-    const about = { title: block.title || model.title || stem, source: block.source, version };
     for (const format of formats) {
       const name = `${stem}-${number}.${format}`;
       if (o.check) {
-        say(`would draw ${name} (${facts})`);
+        say(`would draw ${name} (${d.facts})`);
         continue;
       }
       mkdirSync(outDir, { recursive: true });
-      const made = seq ? (format === 'svg' ? sequencePicture : sequencePage)(seq, lay, drawnIn, about) : format === 'svg' ? picture(model, lay, drawnIn, about) : page(model, lay, drawnIn, about);
-      writeFileSync(join(outDir, name), made);
-      say(`drew ${join(outDir, name)} (${facts})`);
+      writeFileSync(join(outDir, name), format === 'svg' ? d.picture() : d.page());
+      say(`drew ${join(outDir, name)} (${d.facts})`);
     }
     drawn++;
   });

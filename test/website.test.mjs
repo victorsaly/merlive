@@ -11,16 +11,12 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { built, fronted, kinds, linkFrom, markdown, sectionOf, shell, slugOf, web } from '../scripts/website.mjs';
 import { lists } from '../scripts/coverage.mjs';
-import { drawer } from '../site/assets/draw.mjs';
+import { card, cardPage } from '../scripts/card.mjs';
+import { draw, kinds as drawn } from '../skills/merlive/scripts/draw.mjs';
 import { sites } from '../site/assets/sites.mjs';
 import { designOf, readingOf } from '../skills/merlive/scripts/site.mjs';
-import { blocksOf, parse } from '../skills/merlive/scripts/parse.mjs';
-import { layout } from '../skills/merlive/scripts/layout.mjs';
-import { designFrom, designWith } from '../skills/merlive/scripts/design.mjs';
-import { score } from '../skills/merlive/scripts/score.mjs';
-import { page, picture } from '../skills/merlive/scripts/render.mjs';
-import { layoutSequence, scoreSequence } from '../skills/merlive/scripts/sequence.mjs';
-import { sequencePage, sequencePicture } from '../skills/merlive/scripts/sequence-render.mjs';
+import { blocksOf } from '../skills/merlive/scripts/parse.mjs';
+import { designFrom } from '../skills/merlive/scripts/design.mjs';
 import { run, version } from '../skills/merlive/scripts/merlive.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,7 +93,6 @@ describe('a link written in the repository', () => {
 });
 
 describe('Try it draws what the command draws', () => {
-  const draw = drawer({ parse, layout, designWith, score, page, picture, layoutSequence, scoreSequence, sequencePage, sequencePicture });
   const example = blocksOf(read('examples/order-approval.md'));
   /** What the command writes for one block of the example, in a folder of its own. */
   const written = async (/** @type {number} */ block, /** @type {string} */ format) => {
@@ -141,9 +136,15 @@ describe('Try it draws what the command draws', () => {
     assert.deepEqual(changed, ['shop'], 'the pastel accent is too faint for a line, and setup says so');
   });
 
-  it('names every kind the command names when it leaves a block', () => {
-    const said = /is a \$\{[^}]+\}, and Merlive draws ([^`]+?) for now/.exec(read('skills/merlive/scripts/merlive.mjs'))?.[1];
-    assert.ok(said && read('site/assets/draw.mjs').includes(`'${said}'`), `draw.mjs says "${said}"`);
+  it('is asked by the command and by the page alike, so neither decides for itself', () => {
+    assert.match(read('skills/merlive/scripts/merlive.mjs'), /import \{ draw \} from '\.\/draw\.mjs'/);
+    assert.match(read('site/assets/try.mjs'), /import \{ draw \} from '\.\.\/lib\/draw\.mjs'/);
+    assert.equal(existsSync(join(root, 'site/assets/draw.mjs')), false, 'the page has no deciding of its own');
+    // The command's words are the page's, but for how they join the block's number and line.
+    const pie = draw('pie title Orders\n  "UK" : 46', designFrom());
+    assert.equal(pie.after, ` is a pie, and Merlive draws ${drawn} for now`);
+    assert.equal(draw('flowchart TD', designFrom()).after, ' has no boxes');
+    assert.equal(draw('sequenceDiagram', designFrom()).left, 'it has no participants');
   });
 });
 
@@ -271,5 +272,21 @@ describe('the site, built', () => {
     assert.match(files['docs/why.html'], /<a href="\/docs\/why" aria-current="page">Why not a theme<\/a>/);
     assert.match(files['library/state.html'], /<a href="\/library" aria-current="true">Library<\/a>/);
     assert.match(shell({ path: 'x', title: 'X', description: 'x', body: '', index: false }), /<meta name="robots" content="noindex">/);
+  });
+
+  it('names one picture for a link passed round, of the size such places ask for, and carries it', () => {
+    // The site's own pages, not the diagrams it carries: a live page Merlive wrote is as the command writes it.
+    const own = pages.filter((f) => files[f].includes('property="og:title"'));
+    assert.ok(own.length > 20 && own.includes('index.html') && own.includes('try.html'));
+    for (const f of own) assert.ok(files[f].includes(`<meta property="og:image" content="${web.origin}/${card.at}">`), `${f} names the card`);
+    assert.match(files['index.html'], /<meta name="twitter:card" content="summary_large_image">/);
+    assert.ok(copies.some(([from, to]) => from === card.file && to === card.at), 'the card is copied with the site');
+    // A PNG says its own size in its first bytes: the card is that many pixels, not a sharper picture shown smaller.
+    const png = readFileSync(join(root, card.file));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [card.width, card.height]);
+    // The page it is drawn from asks no other site for anything: the faces and both drawings are in it.
+    const drawnFrom = cardPage();
+    assert.doesNotMatch(drawnFrom, /(?:src|href)="https?:|url\(https?:/);
+    assert.ok(drawnFrom.includes('>Mermaid<') && drawnFrom.includes('>Merlive<') && drawnFrom.includes(new URL(web.origin).host));
   });
 });

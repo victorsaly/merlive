@@ -4,15 +4,9 @@
 // is sent nowhere. Mermaid's script is the one thing fetched from another site, and its side says so when it
 // cannot be.
 
-import { drawer } from './draw.mjs';
 import { compare } from './compare.mjs';
-import { parse } from '../lib/parse.mjs';
-import { layout } from '../lib/layout.mjs';
-import { designFrom, designWith } from '../lib/design.mjs';
-import { score } from '../lib/score.mjs';
-import { page, picture } from '../lib/render.mjs';
-import { layoutSequence, scoreSequence } from '../lib/sequence.mjs';
-import { sequencePage, sequencePicture } from '../lib/sequence-render.mjs';
+import { draw } from '../lib/draw.mjs';
+import { designFrom } from '../lib/design.mjs';
 import { designOf, readingOf } from '../lib/site.mjs';
 import { sites } from './sites.mjs';
 
@@ -29,7 +23,6 @@ const theirs = at('theirs'), theirsSaid = at('theirs-said'), live = at('live'), 
 const dragged = at('dragged'), dragTheirs = at('drag-theirs'), dragOurs = at('drag-ours');
 const version = root.dataset.version;
 compare(dragged);
-const draw = drawer({ parse, layout, designWith, score, page, picture, layoutSequence, scoreSequence, sequencePage, sequencePicture });
 
 /** The designs there are to draw in: Merlive's own, this site's (fetched when first asked for), and the reader's. */
 const designs = { own: designFrom(), site: null, yours: null };
@@ -51,7 +44,7 @@ async function ours() {
   try {
     d = draw(source.value, design, { untitled: 'Your diagram', version });
   } catch (e) {
-    d = { left: `it could not be read (${/** @type {Error} */ (e).message})`, facts: '', notes: [], checks: [], pass: false, page: () => '', picture: () => '' };
+    d = { left: `it could not be read (${/** @type {Error} */ (e).message})`, after: '', facts: '', notes: [], checks: [], pass: false, page: () => '', picture: () => '' };
   }
   checks.replaceChildren();
   live.hidden = still.hidden = none.hidden = save.hidden = dragged.hidden = true;
