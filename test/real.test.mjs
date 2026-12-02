@@ -432,4 +432,22 @@ describe('character: a design says how much', () => {
     assert.deepEqual([flat.depth, flat.ground], ['flat', 'plain']);
     assert.deepEqual([soft.depth, soft.ground], ['soft', 'plain']);
   });
+
+  it('takes a shadow for depth only when it lifts a box: not a line drawn inside one, nor a ring round one', () => {
+    const depthOf = (/** @type {string} */ css) => designFrom(designOf(readingOf([`body{background:#fff;color:#000} ${css}`]), { name: 'x', from: 'x' }).file).depth;
+    // An underline made of a shadow, as this project's own site marks a word.
+    assert.equal(depthOf('.mark{box-shadow:inset 0 -6px 0 #ffc400}'), 'flat');
+    assert.equal(depthOf('.mark{box-shadow:inset 0 -0.5em 0 var(--mark)}'), 'flat');
+    // A focus ring: no offset and no blur, so nothing is lifted.
+    assert.equal(depthOf('a:focus{box-shadow:0 0 0 3px rgba(0, 90, 200, .5)}'), 'flat');
+    assert.equal(depthOf('.a{box-shadow:inset 0 1px 0 #fff, 0 0 0 1px #000}'), 'flat');
+    // One layer that lifts is enough, wherever it stands and whatever its colour is written as.
+    assert.equal(depthOf('.a{box-shadow:inset 0 1px 0 #fff, 0 4px 12px rgba(0, 0, 0, .2)}'), 'soft');
+    assert.equal(depthOf('.a{box-shadow:rgb(0 0 0 / 20%) 0px 0px 10px}'), 'soft');
+    assert.equal(depthOf('.a{box-shadow:2px 2px #000}'), 'soft');
+    // A shadow kept in a token cannot be read here, and is taken at its word.
+    assert.equal(depthOf('.a{box-shadow:var(--lift)}'), 'soft');
+    assert.equal(depthOf('.a{box-shadow:0 2px 6px var(--shade)}'), 'soft');
+    assert.equal(depthOf('.a{box-shadow:0 0 0 2px var(--ring)}'), 'flat');
+  });
 });

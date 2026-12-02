@@ -13,15 +13,11 @@ import { basename, dirname, extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { coverage, things } from './coverage.mjs';
 import { pngSizeOf, sizeOf } from './compare.mjs';
-import { blocksOf, parse } from '../skills/merlive/scripts/parse.mjs';
-import { layout } from '../skills/merlive/scripts/layout.mjs';
-import { designFrom, designWith } from '../skills/merlive/scripts/design.mjs';
-import { score } from '../skills/merlive/scripts/score.mjs';
-import { page, picture } from '../skills/merlive/scripts/render.mjs';
-import { layoutSequence, scoreSequence } from '../skills/merlive/scripts/sequence.mjs';
-import { sequencePage, sequencePicture } from '../skills/merlive/scripts/sequence-render.mjs';
+import { card } from './card.mjs';
+import { blocksOf } from '../skills/merlive/scripts/parse.mjs';
+import { designFrom } from '../skills/merlive/scripts/design.mjs';
 import { help, version } from '../skills/merlive/scripts/merlive.mjs';
-import { drawer } from '../site/assets/draw.mjs';
+import { draw } from '../skills/merlive/scripts/draw.mjs';
 import { sites } from '../site/assets/sites.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -298,6 +294,11 @@ ${index ? '' : '<meta name="robots" content="noindex">\n'}<link rel="icon" href=
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Merlive">
 <meta property="og:locale" content="en_GB">
+<meta property="og:image" content="${esc(web.origin)}/${card.at}">
+<meta property="og:image:width" content="${card.width}">
+<meta property="og:image:height" content="${card.height}">
+<meta property="og:image:alt" content="${esc(card.alt)}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="/assets/site.css">
@@ -354,7 +355,6 @@ export function built(from = root) {
   const mermaid = JSON.parse(read('corpus/mermaid/index.json'));
   const samples = new Map(rows.map((r) => [nameOf(r.sample.file), listOf(r.sample.file)]));
   const design = designFrom(JSON.parse(read('site/merlive.design.json')));
-  const draw = drawer({ parse, layout, designWith, score, page, picture, layoutSequence, scoreSequence, sequencePage, sequencePicture });
 
   /** @type {Record<string,string>} */
   const files = {};

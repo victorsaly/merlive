@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.6.2 (unreleased)
+## 0.6.3 (unreleased)
+
+- **Setup no longer takes a line for a shadow.** A site that underlines a word with a shadow drawn inside it
+  (`box-shadow: inset 0 -6px 0`), or rings what has the focus (`0 0 0 3px`), was read as a site with shadows and
+  its diagrams were given `depth: soft`. Only a shadow that lifts a box counts now: outside it, and moved or
+  blurred. Merlive's own site had been set to `flat` by hand; setup now writes the same file by itself.
+- **The command and Try it decide with one script**, the new `draw.mjs`: read a block, place it, check it, draw
+  it. The site had a copy of the command's deciding and a test to hold the two together; now there is one, and
+  nothing to drift. What the command says and writes is unchanged, to the byte.
+- **A link to the site shows a picture**: every page names a share card (`site/assets/card.png`, 1200 by 630),
+  the example drawn by Mermaid and by Merlive side by side. `npm run site:card` draws it again, with Chrome.
+
+## 0.6.2 (2026-12-02)
 
 - **A sequence diagram is shown by a sample that has something to show**: `seq-whole`, new in the corpus, has a
   participant at work, a message to itself, one way or another, a note, and two messages that pass a lifeline.

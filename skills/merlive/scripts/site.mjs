@@ -106,6 +106,23 @@ function rulesOf(/** @type {string} */ css, dark = false, /** @type {Rule[]} */ 
 }
 
 /**
+ * Whether a box-shadow lifts a box off its page. A site that underlines a word with a shadow drawn inside it, or
+ * rings what has the focus, has no shadows to keep to: only a layer outside the box, moved or blurred, is one.
+ */
+const lifts = (/** @type {string} */ value) => {
+  if (/^(none|unset|initial|inherit|0)$/i.test(value)) return false;
+  return value.split(/,(?![^(]*\))/).some((layer) => {
+    if (/\binset\b/i.test(layer)) return false;
+    // Its lengths, once the colour's own numbers are out of the way: across, down, then how far it is blurred.
+    const lengths = layer.replace(/[a-z-]+\([^)]*\)|#[0-9a-f]+/gi, '').match(/-?[\d.]+/g);
+    // With no length written, it is kept whole in a token and cannot be read here: it is taken at its word.
+    if (!lengths) return /var\(/i.test(layer);
+    const [x = 0, y = 0, blur = 0] = lengths.map(Number);
+    return x !== 0 || y !== 0 || blur > 0;
+  });
+};
+
+/**
  * What a site's stylesheets say of its page: the colours of its page, text and accent in light and in dark, its
  * face and its corner. Anything not found is left out, never guessed.
  * @param {string[]} sheets the text of each stylesheet
@@ -136,7 +153,7 @@ export function readingOf(sheets) {
       else if (name === 'font-family' && !code && parts.some((s) => /^(?:code|pre|kbd|samp)$/.test(s))) code = value;
       else if (name === 'color' && parts.some((s) => s === 'a' || s === 'a:link')) set[mode].link = value;
       else if (name === 'border-radius') corners.push(value);
-      else if (name === 'box-shadow' && !/^(none|unset|initial|inherit|0)$/i.test(value)) shadowed = true;
+      else if (name === 'box-shadow' && lifts(value)) shadowed = true;
     }
   }
   const token = (/** @type {'light'|'dark'} */ mode, /** @type {string} */ name) => tokens[mode].get(name) ?? tokens.light.get(name);
