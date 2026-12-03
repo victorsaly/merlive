@@ -335,9 +335,11 @@ browser with the options to pick, as Impeccable's live mode does, and to be clea
   are how the tests stand in for a browser and for waiting.
 - "Never a question from the script" still holds: `--setup` alone asks nothing and waits for nobody. `--open` is
   the agent offering the choices, on a page in place of in the conversation (SKILL.md, section 5).
-- Not done: the diagram is above the choices, so on a short screen a pick is made out of sight of what it
-  changes. Side by side on a wide screen, the diagram staying put, is the next thing for this page. A preview
-  in each tile (a still of flat beside soft) was thought of and left: the diagram itself shows it.
+- The page wears Merlive's own look (its mark, paper and ink, one marigold, square corners), light whatever the
+  reader's system is set to: Victor asked for the logo and for it not to be dark. Its values are in `own` in
+  setup.mjs, the site's value for value. The diagram stands beside the choices on a wide screen and stays put.
+  On a phone it is still above them. A preview in each tile (a still of flat beside soft) was thought of and
+  left: the diagram itself shows it.
 - Not looked at in a real browser by a person: the page was rendered headless, and the saving was exercised by
   the tests, not by clicking.
 

@@ -11,6 +11,11 @@
   it does and which one setup made. What a page carries, the corner, every colour and the settings file are
   folded away under "Finer things". Opened as a file it says it cannot save, and how to open it so that it can.
   It says where the colours were read in words ("from this project's own stylesheets", where it said "from .").
+- **The setup page wears Merlive's own look.** Its mark and name are in a bar at the top, with what was saved
+  and Done beside them. It is on paper whatever the reader's system is set to, with ink, one marigold and
+  square corners, as the site is. On a wide screen the diagram stands beside the choices and stays in view, so
+  a pick is seen as it is made; a diagram taller than it is wide has its light and dark looks side by side.
+  "What Merlive read" is folded away with the finer things.
 - What the page sends is read as a design file is, and only what a page may set is taken from it: a name, a
   face and where the colours were read are not. The address carries a key made for that one run.
 

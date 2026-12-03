@@ -25,6 +25,25 @@ export const sample = `flowchart TD
 // ms after a choice before it is sent to be saved: a colour dragged across the picker is one save, not fifty.
 const saveAfter = 250;
 
+// The page is Merlive's own, so it wears Merlive's own look whatever the reader's system is set to: paper and
+// ink, one marigold, square corners. The same values as the site's, so the two read as one hand. Only the
+// diagram on it is in the project's colours.
+const own = {
+  paper: '#ffffff',
+  ink: '#000000',
+  quiet: '#525252', // 7.8:1 on paper
+  rule: '#cfcfcf',
+  wash: '#f4f4f4',
+  mark: '#ffc400', // black on it is 13:1; it is never put under white words
+  page: 1240, // px the page is wide at most
+  beside: 960, // px wide from which the diagram stands beside the choices and stays in view
+  top: 68, // px the bar at the top is tall, which is where the diagram stops under it
+  // A diagram taller than it is wide has its light and dark looks side by side, so both are seen at once.
+};
+
+// Merlive's mark: two boxes, the line between them, and the dot that walks it.
+const mark = '<svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="0" width="14" height="7"/><rect x="11" y="7" width="2" height="10"/><rect x="5" y="17" width="14" height="7"/><circle cx="12" cy="12" r="3.5"/></svg>';
+
 const colourNames = { bg: 'Page', node: 'Box', stroke: 'Box edge', text: 'Words', muted: 'Quiet words', edge: 'Lines', accent: 'Accent' };
 
 /**
@@ -168,7 +187,7 @@ ${Object.entries(p.kinds).map(([k, c]) => `<label><input type="color" data-look=
   const how = live
     ? 'If you would like something different, choose it below: the diagram changes as you do, and each choice is saved at once. Press Done when it looks right.'
     : 'This page was opened as a file, so it can show a choice but not save it. To choose here and have it saved, ask your agent to open setup in the browser, or run <code>node merlive.mjs --setup --open</code>. Or say what you want to your agent in your own words ("dark only", "no steps", "make the accent our blue").';
-  const bar = live ? '<div class="bar" role="status"><span id="saved">Saved to merlive.design.json</span><button type="button" id="done">Done</button></div>' : '<span id="saved" hidden></span>';
+  const bar = `<header class="top"><div><span class="brand">${mark}<span>Mer<span class="live">live</span></span><small>setup</small></span>${live ? '<span id="saved" role="status">Saved to merlive.design.json</span><button type="button" id="done">Done</button>' : '<span id="saved" hidden></span>'}</div></header>`;
   const settings = `<p>This is <code>merlive.design.json</code> as the choices above make it.${live ? '' : ' Copy it and give it to your agent to save, only if you changed something.'}</p>
 <textarea id="settings" readonly aria-label="The settings file"></textarea>
 <button type="button" id="copy">Copy settings</button>`;
@@ -180,70 +199,98 @@ ${Object.entries(p.kinds).map(([k, c]) => `<label><input type="color" data-look=
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Merlive setup</title>
 <style>
-:root{color-scheme:light dark}
+:root{color-scheme:light;--paper:${own.paper};--ink:${own.ink};--quiet:${own.quiet};--rule:${own.rule};--wash:${own.wash};--mark:${own.mark}}
 *{box-sizing:border-box}
-body{margin:0;background:Canvas;color:CanvasText;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
-h1{font-size:22px;margin:0;text-wrap:balance}
-h2{font-size:16px;margin:0 0 8px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:3px solid var(--ink)}
+.top>div{max-width:${own.page}px;margin:0 auto;padding:0 24px;min-height:${own.top - 3}px;display:flex;align-items:center;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.mark{flex:none;fill:var(--ink)}
+.mark circle{fill:var(--mark)}
+.brand .live{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:.17em;text-underline-offset:.06em;text-decoration-skip-ink:none}
+.brand small{font-size:15px;font-weight:400;letter-spacing:0;color:var(--quiet);border-left:1px solid var(--rule);padding-left:12px;margin-left:2px}
+#saved{margin-left:auto;font-size:14px;color:var(--quiet);text-align:right}
+#saved.no{color:var(--ink);font-weight:700}
+main{max-width:${own.page}px;margin:0 auto;padding:40px 24px 72px;display:grid;gap:32px}
+.intro{display:grid;gap:10px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em;margin:0}
 p{margin:0;max-width:68ch}
+.intro p+p,.about{color:var(--quiet)}
 ul{margin:0;padding-left:20px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
-section,fieldset{border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:14px;margin:0;min-width:0}
-legend{font-weight:600;padding:0 6px}
-.looks{display:flex;gap:16px;flex-wrap:wrap;border:0;padding:0}
-.mv-look{margin:0;padding:12px;border-radius:10px;background:var(--mv-bg);overflow-x:auto;flex:1 1 300px;border:1px solid rgba(128,128,128,.4)}
+code{font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--wash);padding:1px 5px}
+.looks{display:grid;gap:12px}
+.mv-look{margin:0;padding:16px;background:var(--mv-bg);overflow-x:auto;border:1px solid var(--rule)}
 .mv-look[hidden]{display:none}
-.mv-look figcaption{color:var(--mv-muted);font-size:12px;margin-bottom:6px}
+.mv-look figcaption{color:var(--mv-muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 .mv-svg{display:block;max-width:100%;height:auto;margin:0 auto}
-form{display:grid;gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:6px 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}
+.side,form,details>.inner{display:grid;gap:28px;min-width:0}
+#taste>div{display:grid;gap:6px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{display:block;width:100%;padding:12px 0 0;border-top:1px solid var(--ink);font-weight:700;font-size:17px}
+.about{font-size:15px;margin-top:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin-top:8px}
 label{display:inline-flex;align-items:center;gap:8px;min-height:32px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.tile{align-items:flex-start;gap:10px;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:8px;cursor:pointer}
-.tile:has(input:checked){border-color:Highlight;outline:2px solid Highlight;outline-offset:-1px}
-.tile input{margin-top:3px}
+input{accent-color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.tile{align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--rule);cursor:pointer}
+.tile:hover{border-color:var(--ink)}
+.tile:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.tile input{margin:4px 0 0;flex:none}
 .tile span{display:grid;gap:2px}
-.tile small{opacity:.8;font-size:13px}
-.was{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
-.about{margin:0 0 10px;opacity:.85}
-details{border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:14px}
-details>summary{font-weight:600;cursor:pointer}
-details[open]>summary{margin-bottom:12px}
-details form,details>.inner{display:grid;gap:12px}
-.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:Canvas}
-.bar .no,#saved.no{font-weight:600}
-.bar button{font-weight:600}
-input[type=color]{width:34px;height:28px;padding:0;border:1px solid rgba(128,128,128,.6);border-radius:6px;background:none}
-#rules{list-style:none;padding:0;display:grid;gap:6px}
+.tile small{color:var(--quiet);font-size:14px;line-height:1.4}
+.was{justify-self:start;margin-top:6px;padding:1px 6px;background:var(--mark);color:#000;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+details{border-top:1px solid var(--ink)}
+details>summary{padding:12px 0;font-weight:700;font-size:17px;cursor:pointer}
+details[open]>summary{margin-bottom:8px}
+details>ul,details>form,details>.inner{padding-bottom:16px}
+details>.inner{margin-top:28px}
+input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--ink);background:none}
+#rules{list-style:none;padding:0;display:grid;gap:6px;margin-top:10px}
 #rules>li.yes::before{content:"✓ "}
 #rules>li.no::before{content:"✗ "}
-#rules>li.no{font-weight:600}
+#rules>li.no{font-weight:700}
 #rules ul{font-weight:400}
-textarea{width:100%;height:180px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid rgba(128,128,128,.6);border-radius:8px;padding:10px;background:Canvas;color:CanvasText}
-button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid rgba(128,128,128,.6);background:ButtonFace;color:ButtonText;cursor:pointer;min-height:38px;justify-self:start}
-:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+section{display:grid;gap:10px}
+section h2{font-size:17px;letter-spacing:0;padding-top:12px;border-top:1px solid var(--ink)}
+textarea{width:100%;height:180px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--rule);padding:10px;background:var(--wash);color:var(--ink)}
+button{font:inherit;font-weight:700;padding:8px 18px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px;justify-self:start}
+button:hover{background:var(--ink);color:var(--paper)}
+#done{background:var(--mark);min-width:96px}
+#done:hover{background:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (min-width:${own.beside}px){
+main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 48px;align-items:start}
+.intro{grid-column:1/-1}
+.stage{position:sticky;top:${own.top + 24}px;max-height:calc(100vh - ${own.top + 48}px);overflow:auto}
+.looks.tall{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stage .mv-svg{max-height:calc(100vh - ${own.top + 130}px)}
+}
+@media (max-width:520px){.brand small{display:none}.top>div,main{padding-left:16px;padding-right:16px}}
 ${rulesFor(whole, kinds)}
 .mv-flat .mv-node{filter:none}
 .mv-plain .mv-ground{display:none}
 </style>
 </head>
 <body>
+${bar}
 <main>
+<div class="intro">
 <h1>Your diagrams, in your colours</h1>
 <p>${lead}</p>
 <p>${how}</p>
-${bar}
-<section><h2>What Merlive read${readFrom}</h2><ul>
-${list('Found on your site', said.found)}${list('Put right, so it can be read', said.changed)}${list('Made by Merlive, because a site has no such thing', said.made)}
-</ul></section>
-<div class="looks">
+</div>
+<div class="stage">
+<div class="looks${lay.height > lay.width ? ' tall' : ''}">
 ${looks}
 </div>
+</div>
+<div class="side">
 <form id="taste" onsubmit="return false">
-<h2>What is yours to choose</h2>
-<p class="about">Colours are read from your site. These are taste: each is already chosen, and the diagram above shows what a change does.</p>
+<div><h2>What is yours to choose</h2>
+<p class="about">Colours are read from your site. These are taste: each is already chosen, and the diagram shows what a change does.</p></div>
 <fieldset><legend>Light and dark</legend><div class="tiles">
 ${design.dark ? [radio('modes', 'both', 'Both: follow the reader\'s system', design.modes), radio('modes', 'light', 'Light only: whatever the reader\'s system is set to', design.modes), radio('modes', 'dark', 'Dark only: whatever the reader\'s system is set to', design.modes)].join('\n') : `${radio('modes', 'light', 'One look, as your site has', 'light')}<span>Your site has one look, so its diagrams have one too.</span>`}
 </div></fieldset>
@@ -266,6 +313,10 @@ ${radio('ground', 'plain', 'Plain: the page as it is', design.ground)}
 ${radio('ground', 'dots', 'Dots: the grid the boxes sit on, faintly', design.ground)}
 </div></fieldset>
 </form>
+<div>
+<details id="read"><summary>What Merlive read${readFrom}</summary><ul>
+${list('Found on your site', said.found)}${list('Put right, so it can be read', said.changed)}${list('Made by Merlive, because a site has no such thing', said.made)}
+</ul></details>
 <details id="finer"><summary>Finer things: what a page carries, the corner of a box, each colour, and the settings file</summary>
 <form id="choices" onsubmit="return false">
 <fieldset><legend>What a live page carries</legend><div class="row">
@@ -285,6 +336,8 @@ ${settings}
 </section>
 </div>
 </details>
+</div>
+</div>
 </main>
 <script>
 ${sums.replace(/^export /gm, '')}

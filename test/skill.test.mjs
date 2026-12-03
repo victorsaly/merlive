@@ -235,6 +235,20 @@ describe('the setup page, made clearer', () => {
       assert.doesNotMatch(page, /(src|href)="https?:/);
     }
   });
+
+  it('wears Merlive’s own mark and name, on paper whatever the reader’s system is set to', () => {
+    for (const page of [still, live]) {
+      assert.match(page, /<header class="top">[\s\S]*<svg class="mark"[\s\S]*Mer<span class="live">live<\/span>/);
+      assert.match(page, /:root\{color-scheme:light;/);
+      assert.doesNotMatch(page, /Canvas|ButtonFace|Highlight/, 'no colour is the system’s, which is dark on a dark system');
+    }
+    assert.ok(live.indexOf('id="done"') < live.indexOf('</header>'), 'Done is in the bar that stays at the top');
+  });
+
+  it('keeps the diagram beside the choices, so a choice is seen as it is made', () => {
+    assert.match(still, /<div class="stage">[\s\S]*class="mv-look"[\s\S]*<\/div>\s*<div class="side">[\s\S]*id="taste"/);
+    assert.match(still, /\.stage\{position:sticky/);
+  });
 });
 
 describe('the examples', () => {
