@@ -16,6 +16,12 @@
   square corners, as the site is. On a wide screen the diagram stands beside the choices and stays in view, so
   a pick is seen as it is made; a diagram taller than it is wide has its light and dark looks side by side.
   "What Merlive read" is folded away with the finer things.
+- **A choice on the setup page is seen, not described.** Movement plays on the diagram itself: a dot walks the
+  main path round and round for calm, the path flows too for lively, and nothing moves for none (or for a
+  reader who has asked for less motion). Flat, soft, plain and dotted each have a small picture in their tile,
+  since the difference is small on a diagram, and "The ground behind the diagram" is now "Behind the boxes".
+- "What Merlive read" no longer opens on nothing: when a project already had its settings, or had no colours
+  to read, it says so and what to run.
 - What the page sends is read as a design file is, and only what a page may set is taken from it: a name, a
   face and where the colours were read are not. The address carries a key made for that one run.
 

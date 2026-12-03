@@ -44,6 +44,9 @@ const own = {
 // Merlive's mark: two boxes, the line between them, and the dot that walks it.
 const mark = '<svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="0" width="14" height="7"/><rect x="11" y="7" width="2" height="10"/><rect x="5" y="17" width="14" height="7"/><circle cx="12" cy="12" r="3.5"/></svg>';
 
+// px a second the dot walks the main path at on this page: the live page's own pace, so what is shown is what is made.
+const pace = 110;
+
 const colourNames = { bg: 'Page', node: 'Box', stroke: 'Box edge', text: 'Words', muted: 'Quiet words', edge: 'Lines', accent: 'Accent' };
 
 /**
@@ -51,11 +54,40 @@ const colourNames = { bg: 'Page', node: 'Box', stroke: 'Box edge', text: 'Words'
  * @param {any} state the design, as the settings file holds it
  * @param {string[]} kinds
  * @param {{save:string,done:string,wait:number}|null} live where to send the settings and that it is done, when the command is serving the page
+ * @param {{lines:string[],pace:number}} walk the lines of the main path, in order, and how fast a dot walks them
  */
-export function setupRuntime(state, kinds, live) {
+export function setupRuntime(state, kinds, live, walk) {
   /* global colourChecks, kindFill, mix */
   const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const ruleNames = { D1: 'Words and lines can be read', D2: 'Kinds of box can be told apart' };
+  // Movement is shown, not described: a dot walks the main path of each diagram, round and round, as it would
+  // on a live page when a reader presses play. A reader who has asked for less motion sees it stand still.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const walkers = [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.mv-look'))].map((look) => {
+    const paths = /** @type {SVGPathElement[]} */ (walk.lines.map((id) => look.querySelector(`[data-edge="${CSS.escape(id)}"] .mv-line`)).filter(Boolean));
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '6');
+    dot.setAttribute('class', 'mv-walker');
+    look.querySelector('svg')?.appendChild(dot);
+    const lengths = paths.map((p) => p.getTotalLength());
+    return { paths, dot, lengths, total: lengths.reduce((a, b) => a + b, 0) };
+  });
+  let gone = 0, last = 0, walking = false;
+  const stride = (/** @type {number} */ now) => {
+    gone += last ? (Math.min(now - last, 64) / 1000) * walk.pace : 0;
+    last = now;
+    for (const w of walkers) {
+      if (!w.total) continue;
+      let left = gone % w.total, i = 0;
+      while (left > w.lengths[i]) left -= w.lengths[i++];
+      const at = w.paths[i].getPointAtLength(left);
+      w.dot.setAttribute('cx', String(at.x));
+      w.dot.setAttribute('cy', String(at.y));
+    }
+    walking = state.motion !== 'none' && !calm;
+    if (walking) requestAnimationFrame(stride);
+    else last = 0;
+  };
   const paint = () => {
     for (const mode of ['light', 'dark']) {
       const el = /** @type {HTMLElement|null} */ (document.querySelector(`.mv-look[data-look="${mode}"]`)), p = state[mode];
@@ -73,8 +105,11 @@ export function setupRuntime(state, kinds, live) {
       el.style.setProperty('--mv-group', mix(p.text, p.bg, 0.035));
       el.classList.toggle('mv-flat', state.depth === 'flat');
       el.classList.toggle('mv-plain', state.ground === 'plain');
+      el.classList.toggle('mv-lively', state.motion === 'lively');
       el.hidden = !(state.modes === 'both' || state.modes === mode);
     }
+    for (const w of walkers) w.dot.style.display = state.motion === 'none' || !w.total ? 'none' : '';
+    if (!walking) requestAnimationFrame(stride);
     document.querySelectorAll('rect.mv-shape:not(.mv-pill)').forEach((r) => r.setAttribute('rx', String(Math.min(state.radius, Number(r.getAttribute('height')) / 2))));
     byId('radius-now').textContent = `${state.radius}px`;
 
@@ -163,14 +198,24 @@ export function setupPage({ model, lay, design, said, sums, wrote, live }) {
   if (design.dark) state.dark = design.dark;
 
   // One option of a choice: what it is called, what it does, and whether it is the one setup made.
-  const radio = (/** @type {string} */ name, /** @type {string} */ value, /** @type {string} */ words, /** @type {string} */ now) => {
+  // Depth and the ground change little on a diagram at this size, so their tiles carry a picture of what they do.
+  const radio = (/** @type {string} */ name, /** @type {string} */ value, /** @type {string} */ words, /** @type {string} */ now, see = '') => {
     const [title, does = ''] = words.split(': ');
-    return `<label class="tile"><input type="radio" name="${name}" value="${value}"${value === now ? ' checked' : ''}><span><strong>${esc(title)}</strong>${does ? `<small>${esc(does[0].toUpperCase() + does.slice(1))}</small>` : ''}${value === now ? '<em class="was">Setup’s choice</em>' : ''}</span></label>`;
+    return `<label class="tile"><input type="radio" name="${name}" value="${value}"${value === now ? ' checked' : ''}><span><strong>${esc(title)}</strong>${does ? `<small>${esc(does[0].toUpperCase() + does.slice(1))}</small>` : ''}${value === now ? '<em class="was">Setup’s choice</em>' : ''}</span>${see ? `<i class="see see-${see}" aria-hidden="true"><b></b></i>` : ''}</label>`;
   };
   // Where the colours came from, in words: "." is this folder, which says nothing to a person.
   const readFrom = !design.from ? '' : /^https?:/.test(design.from) ? ` from ${esc(design.from)}` : design.from === '.' ? ' from this project’s own stylesheets' : ` from ${esc(design.from)}, in this project`;
   const tick = (/** @type {'steps'|'legend'|'source'} */ id, /** @type {string} */ words) => `<label><input type="checkbox" id="${id}"${design.output[id] ? ' checked' : ''}> ${esc(words)}</label>`;
   const list = (/** @type {string} */ title, /** @type {string[]} */ lines) => (lines.length ? `<li><strong>${title}</strong><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></li>` : '');
+  const read = [list('Found on your site', said.found), list('Put right, so it can be read', said.changed), list('Made by Merlive, because a site has no such thing', said.made)].join('');
+  // Nothing read is said too, with why, where an empty list said nothing.
+  const reading = read
+    ? `<ul>\n${read}\n</ul>`
+    : design.from
+      ? '<p>Nothing was read this time: this project already had its settings, so they were left as they are. To read the colours again and start over, run <code>node merlive.mjs --setup --force</code>.</p>'
+      : '<p>No stylesheet with colours was found in this project, so its diagrams are in Merlive’s own look. To use a site’s colours, run <code>node merlive.mjs --setup --from https://your.site</code>.</p>';
+  // The lines of the main path, in the order a reader walks them.
+  const walk = { lines: lay.spine.slice(1).flatMap((to, i) => model.edges.filter((e) => e.from === lay.spine[i] && e.to === to).slice(0, 1).map((e) => e.id)), pace };
   const swatches = palettes.map(([mode, p]) => `<fieldset><legend>${mode === 'light' && palettes.length === 1 ? 'Colours' : `${mode === 'light' ? 'Light' : 'Dark'} colours`}</legend><div class="grid">
 ${Object.entries(colourNames).map(([key, words]) => `<label><input type="color" data-look="${mode}" data-key="${key}" value="${/** @type {Record<string,string>} */ (/** @type {unknown} */ (p))[key]}"> ${words}</label>`).join('\n')}
 ${Object.entries(p.kinds).map(([k, c]) => `<label><input type="color" data-look="${mode}" data-kind="${esc(k)}" value="${c}"> ${esc(kindName(k))}</label>`).join('\n')}
@@ -241,11 +286,15 @@ input{accent-color:var(--ink)}
 .tile input{margin:4px 0 0;flex:none}
 .tile span{display:grid;gap:2px}
 .tile small{color:var(--quiet);font-size:14px;line-height:1.4}
+.see{flex:none;margin-left:auto;width:64px;height:48px;display:grid;place-items:center;border:1px solid var(--rule);background:var(--paper)}
+.see b{width:34px;height:22px;border:1px solid var(--quiet);background:var(--paper)}
+.see-soft b{box-shadow:0 4px 7px rgba(0,0,0,.28)}
+.see-dots{background-image:radial-gradient(var(--quiet) 1px,transparent 1.4px);background-size:8px 8px;background-position:3px 3px}
 .was{justify-self:start;margin-top:6px;padding:1px 6px;background:var(--mark);color:#000;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
 details{border-top:1px solid var(--ink)}
 details>summary{padding:12px 0;font-weight:700;font-size:17px;cursor:pointer}
 details[open]>summary{margin-bottom:8px}
-details>ul,details>form,details>.inner{padding-bottom:16px}
+details>ul,details>p,details>form,details>.inner{padding-bottom:16px}
 details>.inner{margin-top:28px}
 input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--ink);background:none}
 #rules{list-style:none;padding:0;display:grid;gap:6px;margin-top:10px}
@@ -270,6 +319,10 @@ main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 48px;align-items
 }
 @media (max-width:520px){.brand small{display:none}.top>div,main{padding-left:16px;padding-right:16px}}
 ${rulesFor(whole, kinds)}
+.mv-walker{fill:var(--mv-accent);stroke:var(--mv-bg);stroke-width:2;pointer-events:none}
+@keyframes mv-flow{to{stroke-dashoffset:-13}}
+.mv-lively .mv-main .mv-line{stroke-dasharray:7 6;animation:mv-flow .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.mv-lively .mv-main .mv-line{animation:none}}
 .mv-flat .mv-node{filter:none}
 .mv-plain .mv-ground{display:none}
 </style>
@@ -294,7 +347,7 @@ ${looks}
 <fieldset><legend>Light and dark</legend><div class="tiles">
 ${design.dark ? [radio('modes', 'both', 'Both: follow the reader\'s system', design.modes), radio('modes', 'light', 'Light only: whatever the reader\'s system is set to', design.modes), radio('modes', 'dark', 'Dark only: whatever the reader\'s system is set to', design.modes)].join('\n') : `${radio('modes', 'light', 'One look, as your site has', 'light')}<span>Your site has one look, so its diagrams have one too.</span>`}
 </div></fieldset>
-<fieldset><legend>Movement</legend><p class="about">What moves on a live page when a reader walks through its steps.</p><div class="tiles">
+<fieldset><legend>Movement</legend><p class="about">What moves on a live page when a reader presses play. The diagram here plays it round and round, so you can see.</p><div class="tiles">
 ${radio('motion', 'none', 'None: nothing moves', design.motion)}
 ${radio('motion', 'calm', 'Calm: one dot follows a path, when the reader presses play', design.motion)}
 ${radio('motion', 'lively', 'Lively: the path flows too', design.motion)}
@@ -305,18 +358,18 @@ ${radio('format', 'svg', 'A still picture: for wikis and anywhere a page cannot 
 ${radio('format', 'both', 'Both: the page and the picture, side by side in the folder', design.output.format)}
 </div></fieldset>
 <fieldset><legend>Depth</legend><div class="tiles">
-${radio('depth', 'flat', 'Flat: boxes lie on the page', design.depth)}
-${radio('depth', 'soft', 'Soft: a shadow lifts them off it', design.depth)}
+${radio('depth', 'flat', 'Flat: boxes lie on the page', design.depth, 'flat')}
+${radio('depth', 'soft', 'Soft: a shadow lifts them off it', design.depth, 'soft')}
 </div></fieldset>
-<fieldset><legend>The ground behind the diagram</legend><div class="tiles">
-${radio('ground', 'plain', 'Plain: the page as it is', design.ground)}
-${radio('ground', 'dots', 'Dots: the grid the boxes sit on, faintly', design.ground)}
+<fieldset><legend>Behind the boxes</legend><p class="about">What the space around a diagram’s boxes is filled with.</p><div class="tiles">
+${radio('ground', 'plain', 'Plain: nothing, only the page’s own colour', design.ground, 'plain')}
+${radio('ground', 'dots', 'Dotted: a faint grid of dots, like squared paper', design.ground, 'dots')}
 </div></fieldset>
 </form>
 <div>
-<details id="read"><summary>What Merlive read${readFrom}</summary><ul>
-${list('Found on your site', said.found)}${list('Put right, so it can be read', said.changed)}${list('Made by Merlive, because a site has no such thing', said.made)}
-</ul></details>
+<details id="read"><summary>What Merlive read${read ? readFrom : ''}</summary>
+${reading}
+</details>
 <details id="finer"><summary>Finer things: what a page carries, the corner of a box, each colour, and the settings file</summary>
 <form id="choices" onsubmit="return false">
 <fieldset><legend>What a live page carries</legend><div class="row">
@@ -341,7 +394,7 @@ ${settings}
 </main>
 <script>
 ${sums.replace(/^export /gm, '')}
-(${setupRuntime.toString()})(${JSON.stringify(state).replace(/</g, '\\u003c')}, ${JSON.stringify(kinds)}, ${live ? JSON.stringify({ ...live, wait: saveAfter }) : 'null'});
+(${setupRuntime.toString()})(${JSON.stringify(state).replace(/</g, '\\u003c')}, ${JSON.stringify(kinds)}, ${live ? JSON.stringify({ ...live, wait: saveAfter }) : 'null'}, ${JSON.stringify(walk).replace(/</g, '\\u003c')});
 </script>
 </body>
 </html>

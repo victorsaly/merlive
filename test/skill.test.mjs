@@ -249,6 +249,25 @@ describe('the setup page, made clearer', () => {
     assert.match(still, /<div class="stage">[\s\S]*class="mv-look"[\s\S]*<\/div>\s*<div class="side">[\s\S]*id="taste"/);
     assert.match(still, /\.stage\{position:sticky/);
   });
+
+  it('says why there is nothing under "What Merlive read" when nothing was read this time', () => {
+    const kept = setupPage({ ...about, said: { found: [], changed: [], made: [] }, wrote: false, design: designFrom({ from: '.' }) });
+    assert.match(kept, /<details id="read">[\s\S]*already had its settings[\s\S]*--setup --force[\s\S]*<\/details>/);
+    const ownLook = setupPage({ ...about, said: { found: [], changed: [], made: [] }, wrote: false, design: builtIn });
+    assert.match(ownLook, /<details id="read">[\s\S]*Merlive’s own look[\s\S]*<\/details>/);
+    for (const page of [kept, ownLook]) assert.doesNotMatch(page, /<ul>\s*<\/ul>/);
+    assert.doesNotMatch(still, /already had its settings/);
+  });
+
+  it('shows movement on the diagram itself: the lines of the main path, in order, for a dot to walk', () => {
+    assert.match(still, /\{"lines":\["A-B","B-C"\],"pace":\d+\}/);
+    assert.match(still, /\.mv-lively \.mv-main \.mv-line\{[^}]*animation:mv-flow/);
+    assert.match(still, /prefers-reduced-motion/);
+  });
+
+  it('draws what flat, soft, plain and dotted are in their own tiles, since the difference is small on a diagram', () => {
+    for (const see of ['flat', 'soft', 'plain', 'dots']) assert.equal(still.split(`class="see see-${see}"`).length, 2, see);
+  });
 });
 
 describe('the examples', () => {
