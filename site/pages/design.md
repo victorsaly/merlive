@@ -60,8 +60,18 @@ A design that fails one is refused, and the message names the colour to change.
 
 ## What is yours to choose
 
-Colours are read, not asked for. What is left is taste, and your agent offers these once, after setup, with
-setup's own choice as the recommendation. Say what you want in your own words ("dark only", "no steps", "a
+Colours are read, not asked for. What is left is taste, and your agent offers these once, after setup, on a
+page in your browser: your own diagram, each choice as a tile that says what it does, and setup's own marked.
+
+```bash
+node skills/merlive/scripts/merlive.mjs --setup --open
+```
+
+The page is served from your own machine and nowhere else. Each pick is saved to `merlive.design.json` as you
+make it, and the diagram changes as you do. Press Done and your agent carries on. Where no browser can be
+opened, it asks you the same things in the conversation.
+
+Or say what you want in your own words ("dark only", "no steps", "a
 picture for the wiki as well"), and it changes the file.
 
 | You want | It changes |

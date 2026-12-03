@@ -206,6 +206,81 @@ describe('the setup page', () => {
   });
 });
 
+describe('the setup page, made clearer', () => {
+  const model = parse('flowchart TD\nA([Start]) --> B{Ready?}\nB -->|Yes| C[Go]:::rework');
+  const about = { model, lay: layout(model), said: { found: ['page #fff'], changed: [], made: [] }, sums: read(`${skill}/scripts/design.mjs`), wrote: true };
+  const still = setupPage({ ...about, design: designFrom({ from: '.' }) });
+  const live = setupPage({ ...about, design: builtIn, live: { save: 'save', done: 'done' } });
+
+  it('puts the few choices that are taste first, each option saying what it does and which one setup made', () => {
+    assert.ok(still.indexOf('id="taste"') < still.indexOf('id="finer"'), 'taste before the finer things');
+    assert.match(still, /<details id="finer">/);
+    assert.equal(still.match(/class="tile"/g)?.length, 3 + 3 + 3 + 2 + 2, 'modes, motion, format, depth, ground');
+    assert.equal(still.match(/class="was">Setup’s choice</g)?.length, 5, 'one for each of them');
+    assert.ok(still.indexOf('type="color"') > still.indexOf('id="finer"'), 'colours are among the finer things');
+  });
+
+  it('says where the colours were read in words, not as a dot', () => {
+    assert.ok(still.includes('What Merlive read from this project’s own stylesheets'));
+    assert.doesNotMatch(still, /read from \.</);
+  });
+
+  it('opened as a file, says how to choose on it for real; served by the command, saves and has a Done', () => {
+    assert.ok(still.includes('--setup --open') && !still.includes('id="done"'));
+    assert.ok(live.includes('id="done"') && live.includes('Saved to merlive.design.json') && live.includes('"save":"save"'));
+    assert.doesNotMatch(live, /give it to your agent to save/);
+    for (const page of [still, live]) {
+      const script = page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'));
+      assert.doesNotThrow(() => new Function(script));
+      assert.doesNotMatch(page, /(src|href)="https?:/);
+    }
+  });
+
+  it('wears Merlive’s own mark and name, on paper whatever the reader’s system is set to', () => {
+    for (const page of [still, live]) {
+      assert.match(page, /<header class="top">[\s\S]*<svg class="mark"[\s\S]*Mer<span class="live">live<\/span>/);
+      assert.match(page, /:root\{color-scheme:light;/);
+      assert.doesNotMatch(page, /Canvas|ButtonFace|Highlight/, 'no colour is the system’s, which is dark on a dark system');
+    }
+    assert.ok(live.indexOf('id="done"') < live.indexOf('</header>'), 'Done is in the bar that stays at the top');
+  });
+
+  it('keeps the diagram beside the choices, so a choice is seen as it is made', () => {
+    assert.match(still, /<div class="stage">[\s\S]*class="mv-look"[\s\S]*<\/div>\s*<div class="side">[\s\S]*id="taste"/);
+    assert.match(still, /\.stage\{position:sticky/);
+  });
+
+  it('says why there is nothing under "What Merlive read" when nothing was read this time', () => {
+    const kept = setupPage({ ...about, said: { found: [], changed: [], made: [] }, wrote: false, design: designFrom({ from: '.' }) });
+    assert.match(kept, /<details id="read">[\s\S]*already had its settings[\s\S]*--setup --force[\s\S]*<\/details>/);
+    const ownLook = setupPage({ ...about, said: { found: [], changed: [], made: [] }, wrote: false, design: builtIn });
+    assert.match(ownLook, /<details id="read">[\s\S]*Merlive’s own look[\s\S]*<\/details>/);
+    for (const page of [kept, ownLook]) assert.doesNotMatch(page, /<ul>\s*<\/ul>/);
+    assert.doesNotMatch(still, /already had its settings/);
+  });
+
+  it('shows movement on the diagram itself: the lines of the main path, in order, for a dot to walk', () => {
+    assert.match(still, /\{"lines":\["A-B","B-C"\],"pace":\d+\}/);
+    assert.match(still, /\.mv-lively \.mv-main \.mv-line\{[^}]*animation:mv-flow/);
+    assert.match(still, /prefers-reduced-motion/);
+  });
+
+  it('draws what flat, soft, plain and dotted are in their own tiles, since the difference is small on a diagram', () => {
+    for (const see of ['flat', 'soft', 'plain', 'dots']) assert.equal(still.split(`class="see see-${see}"`).length, 2, see);
+  });
+
+  it('shows what is made for each diagram: what a live page carries under it, and the file or files by name', () => {
+    assert.equal(still.split('class="carries"').length, 3, 'one under each look');
+    for (const part of ['c-steps', 'c-legend', 'c-source', 'made']) assert.ok(still.includes(`class="${part}"`), part);
+    assert.match(still, /A still picture[^'"]*nothing moves/);
+  });
+
+  it('lays the dots behind the whole frame at their real size, as a live page does, not shrunk with the diagram', () => {
+    assert.match(still, /\.mv-look:not\(\.mv-plain\)\{background-image:radial-gradient\(var\(--mv-dot\)/);
+    assert.doesNotMatch(still, /class="mv-ground"/);
+  });
+});
+
 describe('the examples', () => {
   it('are what the command draws today from examples/order-approval.md', async () => {
     for (const format of ['html', 'svg']) {

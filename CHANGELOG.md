@@ -1,6 +1,35 @@
 # Changelog
 
-## 0.6.4 (unreleased)
+## 0.6.5 (unreleased)
+
+- **Setup's choices are picked on a page, in the browser.** `--setup --open` does what setup does and then
+  opens its page, served from this machine only, where a person picks what is a matter of taste. Each pick is
+  saved to `merlive.design.json` as it is made and shown on their own diagram; the command ends when they press
+  Done and says what they chose. The agent runs it in place of asking four questions in the conversation, and
+  still asks them where no browser can be opened.
+- **The setup page is clearer.** The five choices that are taste come first, each option a tile that says what
+  it does and which one setup made. What a page carries, the corner, every colour and the settings file are
+  folded away under "Finer things". Opened as a file it says it cannot save, and how to open it so that it can.
+  It says where the colours were read in words ("from this project's own stylesheets", where it said "from .").
+- **The setup page wears Merlive's own look.** Its mark and name are in a bar at the top, with what was saved
+  and Done beside them. It is on paper whatever the reader's system is set to, with ink, one marigold and
+  square corners, as the site is. On a wide screen the diagram stands beside the choices and stays in view, so
+  a pick is seen as it is made; a diagram taller than it is wide has its light and dark looks side by side.
+  "What Merlive read" is folded away with the finer things.
+- **A choice on the setup page is seen, not described.** Movement plays on the diagram itself: a dot walks the
+  main path round and round for calm, the path flows too for lively, and nothing moves for none (or for a
+  reader who has asked for less motion). Flat, soft, plain and dotted each have a small picture in their tile,
+  since the difference is small on a diagram, and "The ground behind the diagram" is now "Behind the boxes".
+- **What is made, and what is behind the boxes, show on the setup page's diagram.** A live page has its steps,
+  legend and source sketched under the diagram, each coming and going with its tick; a still picture has none
+  and does not move; a line under the diagram says which file or files are made. The dots are laid behind the
+  whole frame at their real size, as a live page lays them, where they were shrunk with the diagram and lost.
+- "What Merlive read" no longer opens on nothing: when a project already had its settings, or had no colours
+  to read, it says so and what to run.
+- What the page sends is read as a design file is, and only what a page may set is taken from it: a name, a
+  face and where the colours were read are not. The address carries a key made for that one run.
+
+## 0.6.4 (2026-12-03)
 
 - **A new rule, P9: lines that meet one side of a box keep apart.** Seven boxes linked into one had six of their
   lines squeezed onto one 44 px side of it, 5.5 px apart, the arrowheads lying on each other, and every rule
