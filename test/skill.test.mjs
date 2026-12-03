@@ -268,6 +268,17 @@ describe('the setup page, made clearer', () => {
   it('draws what flat, soft, plain and dotted are in their own tiles, since the difference is small on a diagram', () => {
     for (const see of ['flat', 'soft', 'plain', 'dots']) assert.equal(still.split(`class="see see-${see}"`).length, 2, see);
   });
+
+  it('shows what is made for each diagram: what a live page carries under it, and the file or files by name', () => {
+    assert.equal(still.split('class="carries"').length, 3, 'one under each look');
+    for (const part of ['c-steps', 'c-legend', 'c-source', 'made']) assert.ok(still.includes(`class="${part}"`), part);
+    assert.match(still, /A still picture[^'"]*nothing moves/);
+  });
+
+  it('lays the dots behind the whole frame at their real size, as a live page does, not shrunk with the diagram', () => {
+    assert.match(still, /\.mv-look:not\(\.mv-plain\)\{background-image:radial-gradient\(var\(--mv-dot\)/);
+    assert.doesNotMatch(still, /class="mv-ground"/);
+  });
 });
 
 describe('the examples', () => {

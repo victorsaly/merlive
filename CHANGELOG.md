@@ -20,6 +20,10 @@
   main path round and round for calm, the path flows too for lively, and nothing moves for none (or for a
   reader who has asked for less motion). Flat, soft, plain and dotted each have a small picture in their tile,
   since the difference is small on a diagram, and "The ground behind the diagram" is now "Behind the boxes".
+- **What is made, and what is behind the boxes, show on the setup page's diagram.** A live page has its steps,
+  legend and source sketched under the diagram, each coming and going with its tick; a still picture has none
+  and does not move; a line under the diagram says which file or files are made. The dots are laid behind the
+  whole frame at their real size, as a live page lays them, where they were shrunk with the diagram and lost.
 - "What Merlive read" no longer opens on nothing: when a project already had its settings, or had no colours
   to read, it says so and what to run.
 - What the page sends is read as a design file is, and only what a page may set is taken from it: a name, a

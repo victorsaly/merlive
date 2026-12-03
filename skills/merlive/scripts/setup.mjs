@@ -8,7 +8,7 @@
 // string out.
 
 import { looksOf } from './design.mjs';
-import { inside, kindName, kindsIn, rulesFor, variables } from './render.mjs';
+import { draw, inside, kindName, kindsIn, rulesFor, variables } from './render.mjs';
 
 const esc = (/** @type {unknown} */ s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -84,11 +84,29 @@ export function setupRuntime(state, kinds, live, walk) {
       w.dot.setAttribute('cx', String(at.x));
       w.dot.setAttribute('cy', String(at.y));
     }
-    walking = state.motion !== 'none' && !calm;
+    walking = state.motion !== 'none' && state.output.format !== 'svg' && !calm;
     if (walking) requestAnimationFrame(stride);
     else last = 0;
   };
+  // What each of the three things made is, said under the diagram as it is chosen.
+  const made = {
+    html: 'A live page is made: one .html file. A reader picks boxes on it and walks through its steps, as sketched under the diagram.',
+    svg: 'A still picture is made: one .svg file. Nothing to press on it, and nothing moves.',
+    both: 'Both are made: the live page (.html) and the still picture (.svg), side by side in the folder.',
+  };
   const paint = () => {
+    // A still picture carries nothing under it and does not move, so neither is shown for one.
+    const page = state.output.format !== 'svg';
+    document.querySelectorAll('.carries').forEach((c) => {
+      /** @type {HTMLElement} */ (c).hidden = !page;
+      for (const part of ['steps', 'legend', 'source']) {
+        const el = /** @type {HTMLElement|null} */ (c.querySelector(`.c-${part}`));
+        if (el) el.hidden = !state.output[part];
+      }
+      const play = /** @type {HTMLElement|null} */ (c.querySelector('.c-play'));
+      if (play) play.hidden = state.motion === 'none';
+    });
+    byId('made').textContent = made[/** @type {'html'|'svg'|'both'} */ (state.output.format)];
     for (const mode of ['light', 'dark']) {
       const el = /** @type {HTMLElement|null} */ (document.querySelector(`.mv-look[data-look="${mode}"]`)), p = state[mode];
       if (!el || !p) continue;
@@ -105,10 +123,10 @@ export function setupRuntime(state, kinds, live, walk) {
       el.style.setProperty('--mv-group', mix(p.text, p.bg, 0.035));
       el.classList.toggle('mv-flat', state.depth === 'flat');
       el.classList.toggle('mv-plain', state.ground === 'plain');
-      el.classList.toggle('mv-lively', state.motion === 'lively');
+      el.classList.toggle('mv-lively', state.motion === 'lively' && page);
       el.hidden = !(state.modes === 'both' || state.modes === mode);
     }
-    for (const w of walkers) w.dot.style.display = state.motion === 'none' || !w.total ? 'none' : '';
+    for (const w of walkers) w.dot.style.display = state.motion === 'none' || !page || !w.total ? 'none' : '';
     if (!walking) requestAnimationFrame(stride);
     document.querySelectorAll('rect.mv-shape:not(.mv-pill)').forEach((r) => r.setAttribute('rx', String(Math.min(state.radius, Number(r.getAttribute('height')) / 2))));
     byId('radius-now').textContent = `${state.radius}px`;
@@ -220,11 +238,17 @@ export function setupPage({ model, lay, design, said, sums, wrote, live }) {
 ${Object.entries(colourNames).map(([key, words]) => `<label><input type="color" data-look="${mode}" data-key="${key}" value="${/** @type {Record<string,string>} */ (/** @type {unknown} */ (p))[key]}"> ${words}</label>`).join('\n')}
 ${Object.entries(p.kinds).map(([k, c]) => `<label><input type="color" data-look="${mode}" data-kind="${esc(k)}" value="${c}"> ${esc(kindName(k))}</label>`).join('\n')}
 </div></fieldset>`).join('\n');
-  // Drawn with its shadow and its dots, so that either can be switched off and on as the page is used.
-  const whole = { ...design, depth: /** @type {const} */ ('soft'), ground: /** @type {const} */ ('dots') };
+  // Drawn with its shadow, so that it can be switched off and on as the page is used. The dots are laid behind
+  // the whole frame at their real size, as a live page lays them: drawn in the diagram they shrink with it,
+  // and at half size a faint dot is not seen at all.
+  const whole = { ...design, depth: /** @type {const} */ ('soft'), ground: /** @type {const} */ ('plain') };
+  // What a live page carries under its diagram, sketched: it is there to be seen come and go, not pressed.
+  const legend = kindsIn(model).map((k) => `<span><i style="border-color:var(--mv-k-${esc(k)})"></i>${esc(kindName(k))}</span>`).join('');
+  const carries = `<div class="carries" aria-hidden="true"><div class="c-steps"><span>Step 1 of 3</span><b>Previous</b><b class="c-play">Play this path</b><b class="on">Next</b></div>${legend ? `<div class="c-legend">${legend}</div>` : ''}<div class="c-source">▸ The Mermaid it was drawn from</div></div>`;
   const looks = palettes.map(([mode, p]) => `<figure class="mv-look" data-look="${mode}" style="${variables(p, kinds)}"${shown.has(mode) ? '' : ' hidden'}>
 <figcaption>${mode === 'light' && palettes.length === 1 ? 'Your diagram' : mode === 'light' ? 'Light' : 'Dark'}</figcaption>
 <svg class="mv-svg" viewBox="0 0 ${lay.width} ${lay.height}" style="width:${lay.width}px" role="img" aria-label="The diagram in ${mode}">${inside(model, lay, whole, false, `-${mode}`)}</svg>
+${carries}
 </figure>`).join('\n');
   const lead = wrote
     ? 'Merlive read your site, made these settings from it and saved them as <code>merlive.design.json</code>. Every diagram in this project is now drawn this way. Nothing on this page needs doing.'
@@ -267,6 +291,17 @@ code{font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,
 .looks{display:grid;gap:12px}
 .mv-look{margin:0;padding:16px;background:var(--mv-bg);color:var(--mv-text);overflow-x:auto;border:1px solid var(--rule)}
 .mv-look[hidden]{display:none}
+.mv-look:not(.mv-plain){background-image:radial-gradient(var(--mv-dot) 1px,transparent 1.3px);background-size:${draw.dots}px ${draw.dots}px}
+.carries{display:grid;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--mv-stroke);font-size:12px;color:var(--mv-muted)}
+.carries[hidden],.carries [hidden]{display:none}
+.c-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.c-steps span{margin-right:auto;color:var(--mv-text);font-weight:600}
+.c-steps b{font-weight:600;padding:3px 8px;border:1px solid var(--mv-stroke);border-radius:6px;background:var(--mv-node);color:var(--mv-text)}
+.c-steps b.on{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-bg)}
+.c-legend{display:flex;flex-wrap:wrap;gap:4px 12px}
+.c-legend span{display:inline-flex;align-items:center;gap:6px}
+.c-legend i{width:14px;height:10px;border:2px solid;border-radius:3px}
+.made{font-size:14px;color:var(--quiet);margin-top:12px}
 .mv-look figcaption{color:var(--mv-muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 .mv-svg{display:block;max-width:100%;height:auto;margin:0 auto}
 .side,form,details>.inner{display:grid;gap:28px;min-width:0}
@@ -315,7 +350,7 @@ main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px 48px;align-items
 .intro{grid-column:1/-1}
 .stage{position:sticky;top:${own.top + 24}px;max-height:calc(100vh - ${own.top + 48}px);overflow:auto}
 .looks.tall{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.stage .mv-svg{max-height:calc(100vh - ${own.top + 130}px)}
+.stage .mv-svg{max-height:calc(100vh - ${own.top + 260}px)}
 }
 @media (max-width:520px){.brand small{display:none}.top>div,main{padding-left:16px;padding-right:16px}}
 ${rulesFor(whole, kinds)}
@@ -339,6 +374,7 @@ ${bar}
 <div class="looks${lay.height > lay.width ? ' tall' : ''}">
 ${looks}
 </div>
+<p class="made" id="made"></p>
 </div>
 <div class="side">
 <form id="taste" onsubmit="return false">
@@ -352,7 +388,7 @@ ${radio('motion', 'none', 'None: nothing moves', design.motion)}
 ${radio('motion', 'calm', 'Calm: one dot follows a path, when the reader presses play', design.motion)}
 ${radio('motion', 'lively', 'Lively: the path flows too', design.motion)}
 </div></fieldset>
-<fieldset><legend>What is made for each diagram</legend><div class="tiles">
+<fieldset><legend>What is made for each diagram</legend><p class="about">A live page carries steps, a legend and its source under the diagram; a still picture is the diagram alone.</p><div class="tiles">
 ${radio('format', 'html', 'A live page: one file a reader can pick boxes on and walk through', design.output.format)}
 ${radio('format', 'svg', 'A still picture: for wikis and anywhere a page cannot go', design.output.format)}
 ${radio('format', 'both', 'Both: the page and the picture, side by side in the folder', design.output.format)}
