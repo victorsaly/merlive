@@ -48,6 +48,9 @@ export const measure = {
   nameStep: 8, // how far apart the places tried for a name are, along the top of its frame
   portStep: 20, // between two lines on one side of a box
   portShare: 0.31, // how far from the middle of a side a line may leave, as a share of the side
+  portClear: 10, // the least between two lines on one side of a box: an arrowhead is 9 wide, and a line's width between two
+  cornerClear: 10, // how near a corner a line may meet a crowded side: clear of the corner's round, and of a rhombus's point
+  barEnd: 2, // and how near the end of a bar, which has no corner to keep clear of
   rowWidths: [320, 352, 384], // wider boxes, only for a diagram whose boxes list rows: a method's line is longer than a label
   rowGlyph: 6.9, // px per character of a row: rows are set in a face where every character is as wide, at 11.5px
   rowLine: 16, // px from one row to the next
@@ -675,7 +678,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     //    two ranks, along again (VHV), which is how a branch fans out; and round the outside. One more is only
     //    tried for a line that would cross another beside a turn: along, across, down the gap beside the box it
     //    goes to and into its side (VHVH), so the crossing is in that gap, clear of every turn.
-    /** @typedef {{e:import('./parse.mjs').Edge,s:Placed,t:Placed,shape:'straight'|'HV'|'VH'|'VHV'|'VHVH'|'outer',sSide:Side,tSide:Side,cx:number,out:1|-1,gap:number,ty:number,points:Pt[]}} Route */
+    /** @typedef {{e:import('./parse.mjs').Edge,s:Placed,t:Placed,shape:'straight'|'HV'|'VH'|'VHV'|'VHVH'|'outer',sSide:Side,tSide:Side,cx:number,out:1|-1,gap:number,ty:number,points:Pt[],ways:{shape:string,sSide:string,tSide:string,gap?:number}[]}} Route */
     const mid = (/** @type {Placed} */ n, /** @type {Side} */ side, off = 0) =>
       side === 'top' ? { x: n.x + off, y: n.y - n.h / 2 } : side === 'bottom' ? { x: n.x + off, y: n.y + n.h / 2 } : side === 'left' ? { x: n.x - n.w / 2, y: n.y + off } : { x: n.x + n.w / 2, y: n.y + off };
     const others = (/** @type {Placed} */ s, /** @type {Placed} */ t) => all.filter((n) => n !== s && n !== t);
@@ -707,7 +710,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       const s = nodes[e.from], t = nodes[e.to];
       const down = t.rank > s.rank, right = t.lane > s.lane;
       /** @type {Route} */
-      const r = { e, s, t, shape: 'outer', sSide: 'right', tSide: 'right', cx: outside(s, t, 1), out: 1, gap: 0, ty: 0, points: [] };
+      const r = { e, s, t, shape: 'outer', sSide: 'right', tSide: 'right', cx: outside(s, t, 1), out: 1, gap: 0, ty: 0, points: [], ways: [] };
       const hv = { shape: 'HV', sSide: right ? 'right' : 'left', tSide: down ? 'top' : 'bottom' };
       const vh = { shape: 'VH', sSide: down ? 'bottom' : 'top', tSide: right ? 'left' : 'right' };
       // Across in the room next to where it starts, or next to where it ends.
@@ -727,8 +730,9 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       // line could meet it, and a second beside that would stop short of it.
       const end = (/** @type {Side} */ side) => side === 'left' || side === 'right';
       const faced = order.filter((c) => !(bars.has(e.from) && end(c.sSide)) && !(bars.has(e.to) && end(c.tSide)));
+      r.ways = faced.length ? faced : order;
       let best = Infinity;
-      for (const choice of faced.length ? faced : order) {
+      for (const choice of r.ways) {
         const tried = /** @type {Route} */ ({ ...r, ...choice });
         tried.ty = roomAfter(tried.gap);
         const n = hits(shapeOf(tried, mid(s, tried.sSide), mid(t, tried.tSide)), s, t);
@@ -835,7 +839,10 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         const [id, side, half] = key.split('|');
         const n = nodes[id];
         const length = side === 'top' || side === 'bottom' ? n.w : n.h;
-        const reach = length * measure.portShare;
+        // A side with more lines than its middle holds an arrowhead apart lets them out toward its corners, as
+        // far as a corner's round allows; a bar has no corners and no words, so its whole face is theirs.
+        const needs = (half === 'all' ? (list.length - 1) / 2 : list.length) * measure.portClear;
+        const reach = Math.max(length * measure.portShare, Math.min(length / 2 - (bars.has(id) ? measure.barEnd : measure.cornerClear), needs));
         if (half === 'all') {
           const step = list.length > 1 ? Math.min(measure.portStep, (2 * reach) / (list.length - 1)) : 0;
           list.forEach((en, i) => Object.assign(en, { step, off: (i - (list.length - 1) / 2) * step }));
@@ -1036,6 +1043,70 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       setRooms();
       build();
       reorder();
+    }
+    // A side with more lines than it has room for, an arrowhead apart, gives some of them up to another side
+    // (P9): a line that came along the flow and in by the side comes across in the room before its box and in
+    // by its end, or the other way about. Only once the boxes are placed, and only a way that puts no line
+    // through a box, adds no crossing and lays no line on another: a crowded side is refused by its own rule,
+    // and is not worth breaking one of the others for.
+    const points = new Set(model.nodes.filter((n) => n.shape === 'point').map((n) => n.id));
+    /** How many pairs of lines sit closer than they may on one side of a box, and the lines that do. */
+    const crowding = () => {
+      /** @type {Map<string, {at:number,r:Route,marked:boolean}[]>} */
+      const sides = new Map();
+      for (const r of routes) {
+        if (r.s === r.t || r.points.length < 2) continue;
+        for (const [n, side, p, mark] of /** @type {[Placed,Side,Pt,string][]} */ ([[r.s, r.sSide, r.points[0], r.e.tail], [r.t, r.tSide, r.points[r.points.length - 1], r.e.head]])) {
+          if (points.has(n.id) || bars.has(n.id)) continue;
+          const key = `${n.id}|${side}`;
+          sides.set(key, [...(sides.get(key) ?? []), { at: side === 'top' || side === 'bottom' ? p.x : p.y, r, marked: mark !== 'none' }]);
+        }
+      }
+      let pairs = 0;
+      /** @type {Set<Route>} */
+      const lines = new Set();
+      for (const ends of sides.values()) {
+        ends.sort((a, b) => a.at - b.at);
+        // Only where one of the two has an arrowhead or another mark at that end: two bare ends are two thin lines.
+        const close = ends.slice(1).filter((en, i) => (en.marked || ends[i].marked) && en.at - ends[i].at < measure.portClear - 0.05).length;
+        if (!close) continue;
+        pairs += close;
+        for (const en of ends) lines.add(en.r);
+      }
+      return { pairs, lines: [...lines] };
+    };
+    const again = () => {
+      regroup();
+      setRooms();
+      build();
+      reorder();
+    };
+    for (let turn = 0; fine && turn < routes.length; turn++) {
+      const now = crowding();
+      if (!now.pairs) break;
+      const before = cost(), along = shared();
+      let moved = false;
+      // The line from nearest first: what comes across in the room before a box comes from beside it, inside
+      // those that come from further off and in by its side, so none of them has to cross another.
+      const nearest = now.lines.filter((r) => r.ways.length > 1).sort((a, b) => Math.abs(a.s.x - a.t.x) - Math.abs(b.s.x - b.t.x));
+      for (const r of nearest) {
+        const was = { shape: r.shape, sSide: r.sSide, tSide: r.tSide, gap: r.gap, cx: r.cx };
+        for (const way of r.ways) {
+          if (way.shape === was.shape && way.sSide === was.sSide && way.tSide === was.tSide && (way.gap ?? was.gap) === was.gap) continue;
+          Object.assign(r, way);
+          again();
+          if (crowding().pairs < now.pairs && cost() <= before && shared() <= along) {
+            moved = true;
+            break;
+          }
+          Object.assign(r, was);
+        }
+        if (moved) break;
+      }
+      if (!moved) {
+        again();
+        break;
+      }
     }
     return { nodes, all, routes, cost: cost(), short: short() };
   };

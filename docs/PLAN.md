@@ -5,7 +5,7 @@ done, what is half done and how to finish it, what waits on Victor, and what was
 [ROADMAP.md](ROADMAP.md) is where Merlive is going; this is where it is. Change this page in the same pull
 request as the work it describes: a plan nobody keeps is worse than none.
 
-Last brought up to date: 2 December 2026, as 0.6.3 was begun.
+Last brought up to date: 2 December 2026, as 0.6.4 was begun.
 
 ## Released
 
@@ -294,7 +294,7 @@ again against Mermaid 12.
   the same command `npm run compare` runs.
 - Not looked at one by one: the other four hundred pairs. `corpus/compare.html` is where to.
 
-**0.6.3** (not released yet), the pull request from the branch `small-fixes-0.6.3`: four small things left over.
+**0.6.3** (2 December 2026), pull request 26 from the branch `small-fixes-0.6.3`: four small things left over.
 - Setup read a line for a shadow. `lifts` in site.mjs now counts a `box-shadow` only when a layer of it is
   outside the box and moved or blurred, so an underline drawn with `inset` and a focus ring are passed by. The
   site's own design file, set to `flat` by hand, is now what setup writes. skills.victorsaly.com's was read the
@@ -307,6 +307,25 @@ again against Mermaid 12.
   example or the look changes.
 - The About box of the repository on GitHub was filled in on 2 December 2026 (description, the site's address
   and topics). It is not in the repository, so nothing here checks it.
+
+**0.6.4** (not released yet), the pull request from the branch `crowded-lines`: the second of the three things
+under "where Mermaid still reads better". Victor chose, of three ways, lines going to more sides over a shared
+trunk (which P5 would need an exception for) and over a check alone.
+- P9 is in PLACEMENT.md and `score()`. It holds only ends with a mark (an arrowhead, a circle): two bare ends
+  6.8 px apart, as a mindmap's branches are and as two lines leaving a box left to right can be, are left.
+  The comb of a mindmap's branches is still the open question it was.
+- More about it: Its measure is `portClear` (10) in layout.mjs; the arrowhead's width is
+  `limits.head` in score.mjs, which says what render.mjs draws and is not read from it.
+- Placement: `setOffsets` lets a crowded side's lines out to `cornerClear` from its corners, and a pass at the
+  end of `settleOnce` (only on the last settling, `fine`) moves a line off a crowded side to another of the
+  ways it could have gone (`ways` on a route), nearest first, kept only when crowding falls and cost and shared
+  paths do not rise.
+- Not held to it: a junction, and a bar. A fork with a straight line and two more on one half of a 44 px face
+  has them 6.8 px apart, because a line that steps aside from one leaving the box above moves half a port
+  (`stepAside`). Holding bars to P9 means making that step a whole one, or the bar longer.
+- Left: twenty into one is refused (four lines 9.1 px apart on the side). A box could take more by its far end
+  or by the side away from where they come, round it; not tried.
+- Slow before and still: thirty boxes into one takes about ten seconds, most of it in `reorder`, and breaks P5.
 
 ## Waiting on Victor
 
@@ -353,8 +372,7 @@ again against Mermaid 12.
 1. **Where Mermaid still reads better**, from the comparison page:
    - three to three left to right is drawn in five lanes, its rows apart and shifted: a box's side there is 60px,
      too short to keep four lines' places 16px apart, so a compact grid has crossings beside turns;
-   - lines crowded on one side of a box (five on half a top, 8px apart, less than an arrowhead) are not priced
-     or checked: placement could choose them;
+   - (done in 0.6.4: lines crowded on one side of a box are held apart by P9;)
    - of the 53 newer `@{ shape }` names, 32 are drawn as themselves; the 21 that are boxes are mostly drawings
      (a cloud, a bolt, a person, braces, a folder) rather than outlines, and the hourglass, whose words would sit
      in its pinch.

@@ -41,7 +41,7 @@ describe('score: what Merlive places itself passes', () => {
   });
 
   it('has a check for each rule in docs/PLACEMENT.md', () => {
-    assert.deepEqual(check(orders).result.checks.map((c) => c.id), ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'D1', 'D2']);
+    assert.deepEqual(check(orders).result.checks.map((c) => c.id), ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'D1', 'D2']);
   });
 });
 

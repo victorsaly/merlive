@@ -48,7 +48,7 @@ export const web = {
  * @type {{list:string,title:string,one:string,declared:string,section:string,how:string}[]}
  */
 export const kinds = [
-  { list: 'flowchart', title: 'Flowcharts', one: 'a flowchart', declared: 'flowchart TD', section: 'The Mermaid that is read', how: 'Boxes and links, placed by the eight placement rules: the main path in one straight line, every box one size, lines that turn at right angles and go round boxes.' },
+  { list: 'flowchart', title: 'Flowcharts', one: 'a flowchart', declared: 'flowchart TD', section: 'The Mermaid that is read', how: 'Boxes and links, placed by the nine placement rules: the main path in one straight line, every box one size, lines that turn at right angles and go round boxes.' },
   { list: 'state', title: 'State diagrams', one: 'a state diagram', declared: 'stateDiagram-v2', section: 'A state diagram', how: 'Read into the same boxes and links as a flowchart, so it is placed by the same rules and steps through the same way.' },
   ...things.map(([list, title, how]) => ({ list, title, how: how.replace(/\n/g, ' '), ...{
     class: { one: 'a class diagram', declared: 'classDiagram', section: 'A class diagram' },
@@ -513,7 +513,7 @@ ${everyKind.map((r) => {
     ...kinds.map(kindPage),
     pageFrom('site/pages/lines.md', 'docs/lines'),
     pageFrom('site/pages/design.md', 'docs/design'),
-    pageOf('docs/PLACEMENT.md', 'docs/rules', 'The placement rules', 'The eight rules Merlive places a diagram by and the two it holds colours to, each with what passes, what fails and why.'),
+    pageOf('docs/PLACEMENT.md', 'docs/rules', 'The placement rules', 'The nine rules Merlive places a diagram by and the two it holds colours to, each with what passes, what fails and why.'),
     pageOf('docs/SEQUENCE.md', 'docs/sequence-rules', 'The rules for a sequence diagram', 'The seven rules a sequence diagram is placed by: participants a step apart, one message to a row, words off every lifeline.'),
     pageFrom('site/pages/command.md', 'docs/command'),
     pageFrom('site/pages/agent.md', 'docs/agent'),

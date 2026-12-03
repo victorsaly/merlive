@@ -70,6 +70,7 @@ Its page goes through the messages one at a time, which a picture cannot.
 | As few crossings as the diagram allows | Cannot | Rule P4, counted exactly |
 | Words that fit their box, and a link's words clear of everything | Cannot | Rules P6 and P7 |
 | A group's name you can read | Cannot | Rule P8 |
+| Arrowheads that do not lie on each other where many lines meet one box | Cannot | Rule P9. A side too full gives some of its lines to another side |
 | Colours that are yours | You set them, one variable at a time | Read from your own site, once, with nothing asked |
 | Words that can be read against what is behind them | Not checked | Rule D1, checked on every design |
 | Kinds of box that can be told apart, also without red and green | Not checked | Rule D2, checked for ordinary and colour-blind sight |
