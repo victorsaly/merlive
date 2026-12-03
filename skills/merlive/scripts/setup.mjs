@@ -265,7 +265,7 @@ p{margin:0;max-width:68ch}
 ul{margin:0;padding-left:20px}
 code{font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--wash);padding:1px 5px}
 .looks{display:grid;gap:12px}
-.mv-look{margin:0;padding:16px;background:var(--mv-bg);overflow-x:auto;border:1px solid var(--rule)}
+.mv-look{margin:0;padding:16px;background:var(--mv-bg);color:var(--mv-text);overflow-x:auto;border:1px solid var(--rule)}
 .mv-look[hidden]{display:none}
 .mv-look figcaption{color:var(--mv-muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
 .mv-svg{display:block;max-width:100%;height:auto;margin:0 auto}
