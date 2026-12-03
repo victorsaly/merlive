@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { exits, help, optionsFrom, run } from '../skills/merlive/scripts/merlive.mjs';
+import { designFrom } from '../skills/merlive/scripts/design.mjs';
 
 // The command run for real, into a temporary folder: nothing is written into the repository.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,10 +45,10 @@ const flowMd = '# Flow\n\n```mermaid\nflowchart TD\nA([Start]) --> B{Ready?}\nB 
 describe('options', () => {
   it('reads each option', () => {
     assert.deepEqual(optionsFrom(['a.md', '--out', 'o', '--design', 'd.json', '--format', 'svg', '--only', '2', '--check', '--force']), {
-      file: 'a.md', out: 'o', design: 'd.json', format: 'svg', only: 2, check: true, force: true, help: false, setup: false, from: '',
+      file: 'a.md', out: 'o', design: 'd.json', format: 'svg', only: 2, check: true, force: true, help: false, setup: false, from: '', open: false,
     });
     assert.deepEqual(optionsFrom(['--setup', '--from', 'https://a.example']), {
-      file: '', out: '', design: '', format: '', only: 0, check: false, force: false, help: false, setup: true, from: 'https://a.example',
+      file: '', out: '', design: '', format: '', only: 0, check: false, force: false, help: false, setup: true, from: 'https://a.example', open: false,
     });
   });
 
@@ -348,5 +349,100 @@ describe('the command: --setup, with nobody choosing a colour', () => {
     const nowhere = await go(['--setup', '--from', 'nowhere.css']);
     assert.equal(nowhere.code, exits.missing);
     assert.match(nowhere.text, /No file at .*nowhere\.css/);
+  });
+});
+
+describe('the command: --setup --open, the choices picked on a page', () => {
+  /** Setup run with the page open, and what a person would do on it done by `during`. */
+  const chosen = async (/** @type {(url:string, cwd:string)=>Promise<void>} */ during, more = {}) => {
+    const cwd = temp();
+    put(cwd, 'site.css', siteCss);
+    /** @type {string[]} */
+    const said = [];
+    // What goes wrong on the page is kept and thrown once the command has ended, which it is told to do at once:
+    // left to itself it would wait on a Done nobody is there to press.
+    /** @type {unknown} */
+    let wrong;
+    const open = (/** @type {string} */ url) => during(url, cwd).catch(async (e) => {
+      wrong = e;
+      await fetch(`${url}done`, { method: 'POST' });
+    });
+    const code = await run(['--setup', '--open'], { cwd, say: (line) => said.push(line), open, patience: 5000, ...more });
+    if (wrong) throw wrong;
+    return { code, text: said.join('\n'), cwd, file: json(join(cwd, 'merlive.design.json')) };
+  };
+  const post = (/** @type {string} */ url, /** @type {unknown} */ body) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+  it('takes --open with --setup only', () => {
+    assert.equal(optionsFrom(['--setup', '--open']).open, true);
+    assert.throws(() => optionsFrom(['a.md', '--open']), /--open goes with --setup/);
+    assert.ok(help.includes('--open'));
+  });
+
+  it('serves the page on this machine only, saves each choice as it is made, and ends when Done is pressed', async () => {
+    const { code, text, file } = await chosen(async (url, cwd) => {
+      assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{32}\/$/);
+      const page = await (await fetch(url)).text();
+      assert.ok(page.includes('id="done"') && page.includes('Saved to merlive.design.json'));
+      const before = json(join(cwd, 'merlive.design.json'));
+      assert.equal((await post(`${url}save`, { ...before, motion: 'lively', depth: 'soft' })).status, 200);
+      assert.equal(json(join(cwd, 'merlive.design.json')).motion, 'lively');
+      assert.equal((await post(`${url}done`, {})).status, 200);
+    });
+    assert.equal(code, exits.drawn);
+    assert.deepEqual([file.motion, file.depth], ['lively', 'soft']);
+    assert.match(text, /\nopened http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{32}\/ in the browser: the choices are there, and Done ends this\n/);
+    assert.match(text, /\nchosen on the page: motion lively, depth soft$/);
+  });
+
+  it('says so when nothing was changed, and does not take the colours a page shows for colours somebody chose', async () => {
+    let first = '';
+    const { text, cwd } = await chosen(async (url, where) => {
+      first = readFileSync(join(where, 'merlive.design.json'), 'utf8');
+      // As the page sends it: every colour it shows, the ones Merlive made from the site's among them.
+      const shown = /** @type {any} */ (designFrom(JSON.parse(first)));
+      await post(`${url}save`, { modes: shown.modes, motion: shown.motion, depth: shown.depth, ground: shown.ground, radius: shown.radius, output: shown.output, light: shown.light, dark: shown.dark });
+      await post(`${url}done`, {});
+    });
+    assert.equal(readFileSync(join(cwd, 'merlive.design.json'), 'utf8'), first, 'the file is as setup wrote it');
+    assert.match(text, /\nchosen on the page: nothing changed, so setup's own choices stand$/);
+  });
+
+  it('keeps what a page cannot change, refuses what is not a setting, and says why', async () => {
+    const { file, text } = await chosen(async (url, cwd) => {
+      const before = json(join(cwd, 'merlive.design.json'));
+      const bad = await post(`${url}save`, { ...before, motion: 'wild' });
+      assert.equal(bad.status, 400);
+      assert.match((await bad.json()).error, /motion must be none, calm or lively/);
+      assert.equal(json(join(cwd, 'merlive.design.json')).motion, before.motion, 'nothing was written');
+      // A name, a face and where it was read from are not the page's to say; anything else it sends is dropped.
+      assert.equal((await post(`${url}save`, { ...before, name: 'theirs', from: 'https://elsewhere.example', font: 'Evil', extra: 1, ground: 'dots' })).status, 200);
+      assert.equal((await post(url.replace(/[0-9a-f]{32}/, '0'.repeat(32)) + 'save', before)).status, 404);
+      assert.equal((await fetch(`${url}save`)).status, 404);
+      assert.equal((await post(`${url}save`, 'x'.repeat(300_000))).status, 400);
+      await post(`${url}done`, {});
+    });
+    assert.deepEqual([file.from, file.ground, file.extra], ['.', 'dots', undefined]);
+    assert.notEqual(file.name, 'theirs');
+    assert.doesNotMatch(file.font, /Evil/);
+    assert.match(text, /chosen on the page: ground dots$/);
+  });
+
+  it('says a colour rule the choices break, so the agent can pass it on', async () => {
+    const { text } = await chosen(async (url, cwd) => {
+      const before = json(join(cwd, 'merlive.design.json'));
+      await post(`${url}save`, { ...before, light: { ...before.light, text: '#fefefe' } });
+      await post(`${url}done`, {});
+    });
+    assert.match(text, /\n {2}D1 Words and lines can be read against what is behind them: /);
+  });
+
+  it('gives the address when no browser can be opened, and stops waiting after a while', async () => {
+    const { code, text } = await chosen(async () => {}, { patience: 60, open: async () => {
+      throw new Error('no browser here');
+    } });
+    assert.equal(code, exits.drawn);
+    assert.match(text, /\nNo browser could be opened from here\. Open http:\/\/127\.0\.0\.1:\d+\/[0-9a-f]{32}\/ yourself/);
+    assert.match(text, /\nNobody pressed Done in time, so the page is closed\. chosen on the page: nothing changed/);
   });
 });

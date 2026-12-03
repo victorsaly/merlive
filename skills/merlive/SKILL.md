@@ -3,7 +3,7 @@ name: merlive
 description: Turns the Mermaid flowcharts and state, class, entity, requirement, C4, architecture, block and sequence diagrams in a Markdown file into well placed, live diagrams, one self-contained HTML page (or a still SVG) each, in the project's own colours, which it reads from the project's site by itself, with the main path straight, boxes of one size, and steps a reader can walk through. The Mermaid stays the source and is not changed. Use when asked to make a Mermaid diagram live, interactive, better looking or better laid out, to "merlive" a document, to add a walkthrough to a flowchart, or to set the look of a project's diagrams. Load it before planning the diagrams, even when asked not to run anything yet.
 license: MIT
 metadata:
-  version: 0.6.4
+  version: 0.6.5
   homepage: https://github.com/victorsaly/merlive
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/*)
 ---
@@ -108,17 +108,25 @@ puts right whatever would break a colour rule and says what it changed. Then dra
 - **Tell the person what it did, in a sentence or two**: where the colours came from, anything it changed (an
   accent too light for a line, say), and that the setup page is there if they want to look. Do not read them the
   settings.
-- **Then offer the choices, once, before drawing**: the way the setup page would, but in the conversation. Ask
-  up to four questions in one go (in Claude Code, one AskUserQuestion call), each with what setup chose as the
-  first option, marked "(Recommended)", and a small preview where it helps:
-  - **Steps**, when a flowchart has none: the `%% step` lines you drafted (section 4), to add or not.
-  - **Motion**: `calm`, `lively` or `none`.
-  - **Look**: `depth` and `ground` together (soft or flat, plain or dots).
-  - **Output**: a live page and a still SVG, the page only, or the SVG only.
+- **Then offer the choices, once, before drawing, on the page**: say in a line that setup is open in their
+  browser to look at and change, and run this in the background (it ends when they press Done):
 
-  Ask about light and dark only when the site has a dark mode. Never ask for a colour, a face or a corner: those
-  are read from the site. When the person says "just draw it", or has answered once in this project, skip this.
-  Write the answers into `merlive.design.json` and draw.
+  ```bash
+  node ${CLAUDE_SKILL_DIR}/scripts/merlive.mjs --setup --open
+  ```
+
+  The page shows their diagram, the few choices that are taste (light and dark, movement, what is made, depth,
+  ground) with setup's own marked, and saves each pick to `merlive.design.json` as it is made. When it ends it
+  says `chosen on the page:` and what changed, and any colour rule a change broke: pass that on. Draw then.
+  Do not wait on it to answer something else they ask, and do not ask the same choices in the conversation too.
+- **No browser to open** (a remote machine, CI, the command says "No browser could be opened"): give them the
+  address it printed if they can reach it, else ask in the conversation instead: up to four questions in one go
+  (in Claude Code, one AskUserQuestion call), each with what setup chose first, marked "(Recommended)":
+  **motion** (`calm`, `lively`, `none`), **look** (`depth` and `ground` together), **output** (page, SVG or
+  both), and **steps** when a flowchart has none (the `%% step` lines you drafted, section 4). Light and dark
+  only when the site has a dark mode. Write the answers into `merlive.design.json`.
+- Never ask for a colour, a face or a corner: those are read from the site. When the person says "just draw
+  it", or has chosen once in this project, skip the page and the questions.
 - **The diagrams will be read somewhere else** (a blog, a docs site that is not this folder): when the person has
   named it, or the README does, give it: `--setup --from https://their.site`.
 - **Setup found no colours**: ask one question, "What site will these diagrams be read on?", and run it again
@@ -131,7 +139,8 @@ puts right whatever would break a colour rule and says what it changed. Then dra
 ### When they want something different
 
 They say it in their own words ("dark only", "no steps", "a picture for the wiki as well", "our blue for the
-accent", "square corners"), or paste settings copied from the setup page. Change `merlive.design.json` to match
+accent", "square corners"), ask to see the choices again (`--setup --open`: it leaves the design there is as it
+is and opens the page on it), or paste settings copied from the setup page. Change `merlive.design.json` to match
 (its fields are in [reference.md](reference.md)), then run `--check`:
 
 | They want | Change |

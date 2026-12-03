@@ -5,7 +5,7 @@ done, what is half done and how to finish it, what waits on Victor, and what was
 [ROADMAP.md](ROADMAP.md) is where Merlive is going; this is where it is. Change this page in the same pull
 request as the work it describes: a plan nobody keeps is worse than none.
 
-Last brought up to date: 2 December 2026, as 0.6.4 was begun.
+Last brought up to date: 2 December 2026, as 0.6.5 was begun.
 
 ## Released
 
@@ -326,6 +326,20 @@ trunk (which P5 would need an exception for) and over a check alone.
 - Left: twenty into one is refused (four lines 9.1 px apart on the side). A box could take more by its far end
   or by the side away from where they come, round it; not tried.
 - Slow before and still: thirty boxes into one takes about ten seconds, most of it in `reorder`, and breaks P5.
+
+**0.6.5** (not released yet), the pull request from the branch `setup-in-browser`, which is on top of
+`crowded-lines` (0.6.4, pull request 27, not merged when this was written). Victor asked for setup to open a
+browser with the options to pick, as Impeccable's live mode does, and to be clearer.
+- `--setup --open`: `choosing()` in merlive.mjs serves `setupPage({ live })` on 127.0.0.1 at an address with a
+  key, takes `save` and `done`, and waits `looks.choosing` (thirty minutes) at most. `io.open` and `io.patience`
+  are how the tests stand in for a browser and for waiting.
+- "Never a question from the script" still holds: `--setup` alone asks nothing and waits for nobody. `--open` is
+  the agent offering the choices, on a page in place of in the conversation (SKILL.md, section 5).
+- Not done: the diagram is above the choices, so on a short screen a pick is made out of sight of what it
+  changes. Side by side on a wide screen, the diagram staying put, is the next thing for this page. A preview
+  in each tile (a still of flat beside soft) was thought of and left: the diagram itself shows it.
+- Not looked at in a real browser by a person: the page was rendered headless, and the saving was exercised by
+  the tests, not by clicking.
 
 ## Waiting on Victor
 

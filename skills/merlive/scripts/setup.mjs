@@ -1,7 +1,11 @@
 // Why: setup is something Merlive does, not something a person fills in. It reads the project's colours and
 // writes the design file itself. This page is what it shows afterwards: the project's own diagram in those
 // colours, what was read and what was made up, and every choice there is, each already made and each
-// changeable. Nothing on it has to be touched. Pure: a model, a layout and a design in, a string out.
+// changeable. Nothing on it has to be touched. The few choices that are a matter of taste come first, each
+// option saying what it does and which one setup made; colours and the rest are folded away under them.
+// Served by the command (--setup --open) it saves each choice as it is made and has a Done to press; opened
+// as a file it can save nothing, and says how to be served. Pure: a model, a layout and a design in, a
+// string out.
 
 import { looksOf } from './design.mjs';
 import { inside, kindName, kindsIn, rulesFor, variables } from './render.mjs';
@@ -18,14 +22,18 @@ export const sample = `flowchart TD
   D --> F([Done])
   class E rework`;
 
+// ms after a choice before it is sent to be saved: a colour dragged across the picker is one save, not fifty.
+const saveAfter = 250;
+
 const colourNames = { bg: 'Page', node: 'Box', stroke: 'Box edge', text: 'Words', muted: 'Quiet words', edge: 'Lines', accent: 'Accent' };
 
 /**
  * Handed to the page as source and run there, after the colour sums of design.mjs, which it uses by name.
  * @param {any} state the design, as the settings file holds it
  * @param {string[]} kinds
+ * @param {{save:string,done:string,wait:number}|null} live where to send the settings and that it is done, when the command is serving the page
  */
-export function setupRuntime(state, kinds) {
+export function setupRuntime(state, kinds, live) {
   /* global colourChecks, kindFill, mix */
   const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const ruleNames = { D1: 'Words and lines can be read', D2: 'Kinds of box can be told apart' };
@@ -67,6 +75,21 @@ export function setupRuntime(state, kinds) {
     }
     /** @type {HTMLTextAreaElement} */ (byId('settings')).value = JSON.stringify(state, null, 2);
   };
+  // Served by the command, a choice is saved a moment after it is made: a colour dragged across is one save.
+  let timer = 0;
+  const tell = (/** @type {string} */ words, bad = false) => {
+    byId('saved').textContent = words;
+    byId('saved').classList.toggle('no', bad);
+  };
+  const send = (/** @type {string} */ to) => fetch(to, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state) });
+  const save = () => {
+    if (!live) return;
+    clearTimeout(timer);
+    tell('Saving…');
+    timer = window.setTimeout(() => {
+      send(live.save).then(async (res) => (res.ok ? tell('Saved to merlive.design.json') : tell(`Not saved: ${(await res.json()).error}`, true)), () => tell('Not saved: the command that served this page has ended. Run it again to go on choosing.', true));
+    }, live.wait);
+  };
 
   document.querySelectorAll('input').forEach((input) => {
     input.addEventListener('input', () => {
@@ -78,8 +101,20 @@ export function setupRuntime(state, kinds) {
       else if (type === 'color' && dataset.kind) state[dataset.look ?? 'light'].kinds[dataset.kind] = value;
       else if (type === 'color') state[dataset.look ?? 'light'][dataset.key ?? 'bg'] = value;
       paint();
+      save();
     });
   });
+  if (live) {
+    byId('done').addEventListener('click', () => {
+      clearTimeout(timer);
+      // What was last chosen goes with it, in case Done was pressed before it was sent.
+      send(live.save).then(() => send(live.done)).then(() => {
+        tell('Done. Your agent carries on from here: this tab can be closed.');
+        byId('done').hidden = true;
+        document.querySelectorAll('input').forEach((i) => (i.disabled = true));
+      }, () => tell('The command that served this page has already ended. What you chose before then is saved.', true));
+    });
+  }
   byId('copy').addEventListener('click', () => {
     const box = /** @type {HTMLTextAreaElement} */ (byId('settings'));
     const done = () => (byId('copy').textContent = 'Copied');
@@ -97,8 +132,9 @@ export function setupRuntime(state, kinds) {
  * @param {{found:string[],changed:string[],made:string[]}} about.said what setup read, put right and made up
  * @param {string} about.sums the source of design.mjs, so the page checks colours with the command's own sums
  * @param {boolean} about.wrote whether setup has just written the design file
+ * @param {{save:string,done:string}} [about.live] the command is serving the page: where it saves, and where it says it is done
  */
-export function setupPage({ model, lay, design, said, sums, wrote }) {
+export function setupPage({ model, lay, design, said, sums, wrote, live }) {
   const kinds = [...new Set([...kindsIn(model), ...Object.keys(design.light.kinds)])];
   const palettes = /** @type {['light'|'dark', import('./design.mjs').Palette][]} */ ([['light', design.light], ['dark', design.dark]]).filter(([, p]) => p);
   const shown = new Set(looksOf(design).map(([mode]) => mode));
@@ -107,8 +143,13 @@ export function setupPage({ model, lay, design, said, sums, wrote }) {
   if (design.from) state.from = design.from;
   if (design.dark) state.dark = design.dark;
 
-  const radio = (/** @type {string} */ name, /** @type {string} */ value, /** @type {string} */ words, /** @type {string} */ now) =>
-    `<label><input type="radio" name="${name}" value="${value}"${value === now ? ' checked' : ''}> ${esc(words)}</label>`;
+  // One option of a choice: what it is called, what it does, and whether it is the one setup made.
+  const radio = (/** @type {string} */ name, /** @type {string} */ value, /** @type {string} */ words, /** @type {string} */ now) => {
+    const [title, does = ''] = words.split(': ');
+    return `<label class="tile"><input type="radio" name="${name}" value="${value}"${value === now ? ' checked' : ''}><span><strong>${esc(title)}</strong>${does ? `<small>${esc(does[0].toUpperCase() + does.slice(1))}</small>` : ''}${value === now ? '<em class="was">Setup’s choice</em>' : ''}</span></label>`;
+  };
+  // Where the colours came from, in words: "." is this folder, which says nothing to a person.
+  const readFrom = !design.from ? '' : /^https?:/.test(design.from) ? ` from ${esc(design.from)}` : design.from === '.' ? ' from this project’s own stylesheets' : ` from ${esc(design.from)}, in this project`;
   const tick = (/** @type {'steps'|'legend'|'source'} */ id, /** @type {string} */ words) => `<label><input type="checkbox" id="${id}"${design.output[id] ? ' checked' : ''}> ${esc(words)}</label>`;
   const list = (/** @type {string} */ title, /** @type {string[]} */ lines) => (lines.length ? `<li><strong>${title}</strong><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></li>` : '');
   const swatches = palettes.map(([mode, p]) => `<fieldset><legend>${mode === 'light' && palettes.length === 1 ? 'Colours' : `${mode === 'light' ? 'Light' : 'Dark'} colours`}</legend><div class="grid">
@@ -124,6 +165,13 @@ ${Object.entries(p.kinds).map(([k, c]) => `<label><input type="color" data-look=
   const lead = wrote
     ? 'Merlive read your site, made these settings from it and saved them as <code>merlive.design.json</code>. Every diagram in this project is now drawn this way. Nothing on this page needs doing.'
     : 'These are the settings every diagram in this project is drawn with. Nothing on this page needs doing.';
+  const how = live
+    ? 'If you would like something different, choose it below: the diagram changes as you do, and each choice is saved at once. Press Done when it looks right.'
+    : 'This page was opened as a file, so it can show a choice but not save it. To choose here and have it saved, ask your agent to open setup in the browser, or run <code>node merlive.mjs --setup --open</code>. Or say what you want to your agent in your own words ("dark only", "no steps", "make the accent our blue").';
+  const bar = live ? '<div class="bar" role="status"><span id="saved">Saved to merlive.design.json</span><button type="button" id="done">Done</button></div>' : '<span id="saved" hidden></span>';
+  const settings = `<p>This is <code>merlive.design.json</code> as the choices above make it.${live ? '' : ' Copy it and give it to your agent to save, only if you changed something.'}</p>
+<textarea id="settings" readonly aria-label="The settings file"></textarea>
+<button type="button" id="copy">Copy settings</button>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -152,6 +200,21 @@ form{display:grid;gap:12px}
 .row{display:flex;flex-wrap:wrap;gap:6px 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px}
 label{display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tile{align-items:flex-start;gap:10px;padding:12px;border:1px solid rgba(128,128,128,.4);border-radius:8px;cursor:pointer}
+.tile:has(input:checked){border-color:Highlight;outline:2px solid Highlight;outline-offset:-1px}
+.tile input{margin-top:3px}
+.tile span{display:grid;gap:2px}
+.tile small{opacity:.8;font-size:13px}
+.was{font-style:normal;font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.about{margin:0 0 10px;opacity:.85}
+details{border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:14px}
+details>summary{font-weight:600;cursor:pointer}
+details[open]>summary{margin-bottom:12px}
+details form,details>.inner{display:grid;gap:12px}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid rgba(128,128,128,.4);border-radius:10px;background:Canvas}
+.bar .no,#saved.no{font-weight:600}
+.bar button{font-weight:600}
 input[type=color]{width:34px;height:28px;padding:0;border:1px solid rgba(128,128,128,.6);border-radius:6px;background:none}
 #rules{list-style:none;padding:0;display:grid;gap:6px}
 #rules>li.yes::before{content:"✓ "}
@@ -169,55 +232,63 @@ ${rulesFor(whole, kinds)}
 <body>
 <main>
 <h1>Your diagrams, in your colours</h1>
-<p>${lead} If you would like something different, say it to your agent in your own words ("dark only", "no steps", "make the accent our blue"), or change it here and copy the settings at the bottom.</p>
-<section><h2>What Merlive read${design.from ? ` from ${esc(design.from)}` : ''}</h2><ul>
+<p>${lead}</p>
+<p>${how}</p>
+${bar}
+<section><h2>What Merlive read${readFrom}</h2><ul>
 ${list('Found on your site', said.found)}${list('Put right, so it can be read', said.changed)}${list('Made by Merlive, because a site has no such thing', said.made)}
 </ul></section>
 <div class="looks">
 ${looks}
 </div>
-<form id="choices" onsubmit="return false">
-<fieldset><legend>Light and dark</legend><div class="row">
-${design.dark ? [radio('modes', 'both', 'Both: follow the reader\'s system', design.modes), radio('modes', 'light', 'Light only', design.modes), radio('modes', 'dark', 'Dark only', design.modes)].join('\n') : `${radio('modes', 'light', 'One look, as your site has', 'light')}<span>Your site has one look, so its diagrams have one too.</span>`}
+<form id="taste" onsubmit="return false">
+<h2>What is yours to choose</h2>
+<p class="about">Colours are read from your site. These are taste: each is already chosen, and the diagram above shows what a change does.</p>
+<fieldset><legend>Light and dark</legend><div class="tiles">
+${design.dark ? [radio('modes', 'both', 'Both: follow the reader\'s system', design.modes), radio('modes', 'light', 'Light only: whatever the reader\'s system is set to', design.modes), radio('modes', 'dark', 'Dark only: whatever the reader\'s system is set to', design.modes)].join('\n') : `${radio('modes', 'light', 'One look, as your site has', 'light')}<span>Your site has one look, so its diagrams have one too.</span>`}
 </div></fieldset>
-<fieldset><legend>Movement</legend><div class="row">
-${radio('motion', 'none', 'None', design.motion)}
+<fieldset><legend>Movement</legend><p class="about">What moves on a live page when a reader walks through its steps.</p><div class="tiles">
+${radio('motion', 'none', 'None: nothing moves', design.motion)}
 ${radio('motion', 'calm', 'Calm: one dot follows a path, when the reader presses play', design.motion)}
 ${radio('motion', 'lively', 'Lively: the path flows too', design.motion)}
 </div></fieldset>
-<fieldset><legend>What is made for each diagram</legend><div class="row">
-${radio('format', 'html', 'A live page', design.output.format)}
-${radio('format', 'svg', 'A still picture, for wikis', design.output.format)}
-${radio('format', 'both', 'Both', design.output.format)}
+<fieldset><legend>What is made for each diagram</legend><div class="tiles">
+${radio('format', 'html', 'A live page: one file a reader can pick boxes on and walk through', design.output.format)}
+${radio('format', 'svg', 'A still picture: for wikis and anywhere a page cannot go', design.output.format)}
+${radio('format', 'both', 'Both: the page and the picture, side by side in the folder', design.output.format)}
 </div></fieldset>
+<fieldset><legend>Depth</legend><div class="tiles">
+${radio('depth', 'flat', 'Flat: boxes lie on the page', design.depth)}
+${radio('depth', 'soft', 'Soft: a shadow lifts them off it', design.depth)}
+</div></fieldset>
+<fieldset><legend>The ground behind the diagram</legend><div class="tiles">
+${radio('ground', 'plain', 'Plain: the page as it is', design.ground)}
+${radio('ground', 'dots', 'Dots: the grid the boxes sit on, faintly', design.ground)}
+</div></fieldset>
+</form>
+<details id="finer"><summary>Finer things: what a page carries, the corner of a box, each colour, and the settings file</summary>
+<form id="choices" onsubmit="return false">
 <fieldset><legend>What a live page carries</legend><div class="row">
 ${tick('steps', 'Steps to walk through, when the diagram has them')}
 ${tick('legend', 'A legend of the kinds of box')}
 ${tick('source', 'The Mermaid it was drawn from')}
-</div></fieldset>
-<fieldset><legend>Depth</legend><div class="row">
-${radio('depth', 'flat', 'Flat: boxes lie on the page', design.depth)}
-${radio('depth', 'soft', 'Soft: a shadow lifts them off it', design.depth)}
-</div></fieldset>
-<fieldset><legend>The ground behind the diagram</legend><div class="row">
-${radio('ground', 'plain', 'Plain: the page as it is', design.ground)}
-${radio('ground', 'dots', 'Dots: the grid the boxes sit on, faintly', design.ground)}
 </div></fieldset>
 <fieldset><legend>Corner of a box</legend><div class="row">
 <label><input type="range" id="radius" min="0" max="24" step="1" value="${Math.min(24, design.radius)}"> <span id="radius-now"></span></label>
 </div></fieldset>
 ${swatches}
 </form>
+<div class="inner">
 <section><h2>The two colour rules</h2><ul id="rules"></ul></section>
 <section><h2>Settings</h2>
-<p>This is <code>merlive.design.json</code> as the choices above make it. Copy it and give it to your agent to save, only if you changed something.</p>
-<textarea id="settings" readonly aria-label="The settings file"></textarea>
-<button type="button" id="copy">Copy settings</button>
+${settings}
 </section>
+</div>
+</details>
 </main>
 <script>
 ${sums.replace(/^export /gm, '')}
-(${setupRuntime.toString()})(${JSON.stringify(state).replace(/</g, '\\u003c')}, ${JSON.stringify(kinds)});
+(${setupRuntime.toString()})(${JSON.stringify(state).replace(/</g, '\\u003c')}, ${JSON.stringify(kinds)}, ${live ? JSON.stringify({ ...live, wait: saveAfter }) : 'null'});
 </script>
 </body>
 </html>

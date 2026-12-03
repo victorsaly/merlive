@@ -206,6 +206,37 @@ describe('the setup page', () => {
   });
 });
 
+describe('the setup page, made clearer', () => {
+  const model = parse('flowchart TD\nA([Start]) --> B{Ready?}\nB -->|Yes| C[Go]:::rework');
+  const about = { model, lay: layout(model), said: { found: ['page #fff'], changed: [], made: [] }, sums: read(`${skill}/scripts/design.mjs`), wrote: true };
+  const still = setupPage({ ...about, design: designFrom({ from: '.' }) });
+  const live = setupPage({ ...about, design: builtIn, live: { save: 'save', done: 'done' } });
+
+  it('puts the few choices that are taste first, each option saying what it does and which one setup made', () => {
+    assert.ok(still.indexOf('id="taste"') < still.indexOf('id="finer"'), 'taste before the finer things');
+    assert.match(still, /<details id="finer">/);
+    assert.equal(still.match(/class="tile"/g)?.length, 3 + 3 + 3 + 2 + 2, 'modes, motion, format, depth, ground');
+    assert.equal(still.match(/class="was">Setup’s choice</g)?.length, 5, 'one for each of them');
+    assert.ok(still.indexOf('type="color"') > still.indexOf('id="finer"'), 'colours are among the finer things');
+  });
+
+  it('says where the colours were read in words, not as a dot', () => {
+    assert.ok(still.includes('What Merlive read from this project’s own stylesheets'));
+    assert.doesNotMatch(still, /read from \.</);
+  });
+
+  it('opened as a file, says how to choose on it for real; served by the command, saves and has a Done', () => {
+    assert.ok(still.includes('--setup --open') && !still.includes('id="done"'));
+    assert.ok(live.includes('id="done"') && live.includes('Saved to merlive.design.json') && live.includes('"save":"save"'));
+    assert.doesNotMatch(live, /give it to your agent to save/);
+    for (const page of [still, live]) {
+      const script = page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'));
+      assert.doesNotThrow(() => new Function(script));
+      assert.doesNotMatch(page, /(src|href)="https?:/);
+    }
+  });
+});
+
 describe('the examples', () => {
   it('are what the command draws today from examples/order-approval.md', async () => {
     for (const format of ['html', 'svg']) {

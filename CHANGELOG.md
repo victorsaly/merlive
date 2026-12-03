@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.6.4 (unreleased)
+## 0.6.5 (unreleased)
+
+- **Setup's choices are picked on a page, in the browser.** `--setup --open` does what setup does and then
+  opens its page, served from this machine only, where a person picks what is a matter of taste. Each pick is
+  saved to `merlive.design.json` as it is made and shown on their own diagram; the command ends when they press
+  Done and says what they chose. The agent runs it in place of asking four questions in the conversation, and
+  still asks them where no browser can be opened.
+- **The setup page is clearer.** The five choices that are taste come first, each option a tile that says what
+  it does and which one setup made. What a page carries, the corner, every colour and the settings file are
+  folded away under "Finer things". Opened as a file it says it cannot save, and how to open it so that it can.
+  It says where the colours were read in words ("from this project's own stylesheets", where it said "from .").
+- What the page sends is read as a design file is, and only what a page may set is taken from it: a name, a
+  face and where the colours were read are not. The address carries a key made for that one run.
+
+## 0.6.4 (2026-12-03)
 
 - **A new rule, P9: lines that meet one side of a box keep apart.** Seven boxes linked into one had six of their
   lines squeezed onto one 44 px side of it, 5.5 px apart, the arrowheads lying on each other, and every rule
