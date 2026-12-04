@@ -14,7 +14,7 @@ The syntax pages of mermaid-js/mermaid at 6374e52 (2026-11-23): one row for ever
 - **C4 diagrams:** of 41 features, 25 are drawn as written, 16 are drawn less something, 0 are only partly read, 0 are refused.
 - **Architecture diagrams:** of 28 features, 17 are drawn as written, 11 are drawn less something, 0 are only partly read, 0 are refused.
 - **Block diagrams:** of 36 features, 31 are drawn as written, 5 are drawn less something, 0 are only partly read, 0 are refused.
-- **Mindmaps:** of 38 features, 33 are drawn as written, 5 are drawn less something, 0 are only partly read, 0 are refused.
+- **Mindmaps:** of 38 features, 35 are drawn as written, 3 are drawn less something, 0 are only partly read, 0 are refused.
 - **Kanban boards:** of 25 features, 17 are drawn as written, 8 are drawn less something, 0 are only partly read, 0 are refused.
 - **Timelines:** of 29 features, 29 are drawn as written, 0 are drawn less something, 0 are only partly read, 0 are refused.
 - **Packets:** of 22 features, 22 are drawn as written, 0 are drawn less something, 0 are only partly read, 0 are refused.
@@ -64,7 +64,7 @@ missing, named beside it. **Partly read** and **refused** are what there is to f
 | Shape: Trapezoid, upside down | Drawn |  | [source](../corpus/flowchart/shape-trapezoid-alt.mmd) | [picture](../corpus/drawn/shape-trapezoid-alt.svg) |
 | Shape: Double circle | Drawn |  | [source](../corpus/flowchart/shape-double-circle.mmd) | [picture](../corpus/drawn/shape-double-circle.svg) |
 | Shapes written as @{ shape: … }, with a label | Partly read | its shapes are read as box, diamond, cylinder, document, pill | [source](../corpus/flowchart/shape-at-syntax.mmd) | [picture](../corpus/drawn/shape-at-syntax.svg) |
-| Every one of the 53 newer shapes | Drawn, less something | Those Merlive has a drawing for are drawn as themselves; the rest are boxes | [source](../corpus/flowchart/shape-at-every.mmd) | [picture](../corpus/drawn/shape-at-every.svg) |
+| Every one of the 53 newer shapes | Drawn, less something | A bolt, an hourglass and a person are each a box that carries a drawing of what it is, where Mermaid draws the thing alone; a rounded box has the design's own corners | [source](../corpus/flowchart/shape-at-every.mmd) | [picture](../corpus/drawn/shape-at-every.svg) |
 | A box that is an icon | Drawn, less something | The icon is Merlive's own drawing of a user, beside the label and not above it | [source](../corpus/flowchart/shape-icon.mmd) | [picture](../corpus/drawn/shape-icon.svg) |
 | A box that is an image | Drawn, less something | The image is left out (a page of Merlive fetches nothing); its label is kept | [source](../corpus/flowchart/shape-image.mmd) | [picture](../corpus/drawn/shape-image.svg) |
 | Boxes given a row and a column | Drawn, less something | The rows and columns are read past: placement is Merlive's | [source](../corpus/flowchart/grid-layout.mmd) | [picture](../corpus/drawn/grid-layout.svg) |
@@ -438,8 +438,8 @@ to the right. Held to the same measure.
 | A rounded square | Drawn |  | [source](../corpus/mindmap/mindmap-shape-rounded.mmd) | [picture](../corpus/drawn/mindmap-shape-rounded.svg) |
 | A circle | Drawn |  | [source](../corpus/mindmap/mindmap-shape-circle.mmd) | [picture](../corpus/drawn/mindmap-shape-circle.svg) |
 | A hexagon | Drawn |  | [source](../corpus/mindmap/mindmap-shape-hexagon.mmd) | [picture](../corpus/drawn/mindmap-shape-hexagon.svg) |
-| A bang | Drawn, less something | A bang is a box with a heavy outline, not a burst | [source](../corpus/mindmap/mindmap-shape-bang.mmd) | [picture](../corpus/drawn/mindmap-shape-bang.svg) |
-| A cloud | Drawn, less something | A cloud is a round-ended box with a dashed outline, not a cloud | [source](../corpus/mindmap/mindmap-shape-cloud.mmd) | [picture](../corpus/drawn/mindmap-shape-cloud.svg) |
+| A bang | Drawn |  | [source](../corpus/mindmap/mindmap-shape-bang.mmd) | [picture](../corpus/drawn/mindmap-shape-bang.svg) |
+| A cloud | Drawn |  | [source](../corpus/mindmap/mindmap-shape-cloud.mmd) | [picture](../corpus/drawn/mindmap-shape-cloud.svg) |
 | A circle, a hexagon, a square and bare words in one tree | Drawn |  | [source](../corpus/mindmap/mindmap-shapes.mmd) | [picture](../corpus/drawn/mindmap-shapes.svg) |
 | A square and a rounded square in one tree | Drawn, less something | A square and a rounded square are the same box: its corners are the design's | [source](../corpus/mindmap/mindmap-shapes-alike.mmd) | [picture](../corpus/drawn/mindmap-shapes-alike.svg) |
 | An id apart from its words | Drawn |  | [source](../corpus/mindmap/mindmap-id-label.mmd) | [picture](../corpus/drawn/mindmap-id-label.svg) |

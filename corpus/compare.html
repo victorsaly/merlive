@@ -30,7 +30,7 @@ body[data-show="drawn"] article:not([data-result="drawn"]),body[data-show="drawn
 <main>
 <h1>Mermaid and Merlive, side by side</h1>
 <p class="lede">Every sample in the corpus, drawn twice: by Mermaid's own command (mermaid-cli 12.2.0) and by Merlive. Of 521 samples, Merlive draws 500 whole and 1 in part; Mermaid itself could not draw 3. <code>npm run coverage</code> draws Merlive's side again, <code>npm run compare</code> Mermaid's.</p>
-<div class="filters"><button type="button" data-show="all" aria-pressed="true">All <b>521</b></button><button type="button" data-show="drawn" aria-pressed="false">Drawn <b>398</b></button><button type="button" data-show="less" aria-pressed="false">Drawn, less something <b>102</b></button><button type="button" data-show="partly" aria-pressed="false">Partly read <b>1</b></button><button type="button" data-show="refused" aria-pressed="false">Refused <b>0</b></button><button type="button" data-show="left" aria-pressed="false">Left as Mermaid <b>20</b></button></div>
+<div class="filters"><button type="button" data-show="all" aria-pressed="true">All <b>521</b></button><button type="button" data-show="drawn" aria-pressed="false">Drawn <b>400</b></button><button type="button" data-show="less" aria-pressed="false">Drawn, less something <b>100</b></button><button type="button" data-show="partly" aria-pressed="false">Partly read <b>1</b></button><button type="button" data-show="refused" aria-pressed="false">Refused <b>0</b></button><button type="button" data-show="left" aria-pressed="false">Left as Mermaid <b>20</b></button></div>
 <section><h2>Flowcharts, feature by feature</h2>
 <article class="card" data-result="drawn">
 <h3>A flowchart, declared with &quot;flowchart&quot;</h3>
@@ -335,7 +335,7 @@ flowchart LR
 </article>
 <article class="card" data-result="less">
 <h3>Every one of the 53 newer shapes</h3>
-<p class="result"><b>Drawn, less something</b> <span class="why">Those Merlive has a drawing for are drawn as themselves; the rest are boxes</span></p>
+<p class="result"><b>Drawn, less something</b> <span class="why">A bolt, an hourglass and a person are each a box that carries a drawing of what it is, where Mermaid draws the thing alone; a rounded box has the design's own corners</span></p>
 <div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/shape-at-every.png" width="784" height="391" style="--w:784" alt="Every one of the 53 newer shapes, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/shape-at-every.svg" width="1720" height="560" style="--w:1720" alt="Every one of the 53 newer shapes, as Merlive draws it"></div></figure></div>
 <details><summary>Source</summary><pre>flowchart TD
   n0@{ shape: bang, label: &quot;bang&quot; }
@@ -4361,10 +4361,10 @@ Ordering
     pay{{Paying}}
 </pre></details>
 </article>
-<article class="card" data-result="less">
+<article class="card" data-result="drawn">
 <h3>A bang</h3>
-<p class="result"><b>Drawn, less something</b> <span class="why">A bang is a box with a heavy outline, not a burst</span></p>
-<div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/mindmap-shape-bang.png" width="462" height="258" style="--w:462" alt="A bang, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/mindmap-shape-bang.svg" width="384" height="268" style="--w:384" alt="A bang, as Merlive draws it"></div></figure></div>
+<p class="result"><b>Drawn</b></p>
+<div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/mindmap-shape-bang.png" width="462" height="258" style="--w:462" alt="A bang, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/mindmap-shape-bang.svg" width="384" height="316" style="--w:384" alt="A bang, as Merlive draws it"></div></figure></div>
 <details><summary>Source</summary><pre>mindmap
   Ordering
     late))Late orders((
@@ -4372,9 +4372,9 @@ Ordering
     Paying
 </pre></details>
 </article>
-<article class="card" data-result="less">
+<article class="card" data-result="drawn">
 <h3>A cloud</h3>
-<p class="result"><b>Drawn, less something</b> <span class="why">A cloud is a round-ended box with a dashed outline, not a cloud</span></p>
+<p class="result"><b>Drawn</b></p>
 <div class="pair"><figure><figcaption>Mermaid</figcaption><div class="pane mermaid"><img loading="lazy" src="mermaid/mindmap-shape-cloud.png" width="436" height="274" style="--w:436" alt="A cloud, as Mermaid draws it"></div></figure><figure><figcaption>Merlive</figcaption><div class="pane"><img loading="lazy" src="drawn/mindmap-shape-cloud.svg" width="384" height="316" style="--w:384" alt="A cloud, as Merlive draws it"></div></figure></div>
 <details><summary>Source</summary><pre>mindmap
   Ordering

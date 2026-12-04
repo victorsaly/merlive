@@ -343,6 +343,24 @@ browser with the options to pick, as Impeccable's live mode does, and to be clea
 - Not looked at in a real browser by a person: the page was rendered headless, and the saving was exercised by
   the tests, not by clicking.
 
+**0.6.6** (not released yet), the pull request from the branch `accent-words-and-shapes`. Victor asked for the
+Next button's contrast first, then the newer shapes.
+- Words on the accent: `onAccent()` in design.mjs gives the page's colour or the words' colour, whichever reads
+  better on the accent, and black or white when neither reaches 4.5 to 1. It is the variable `--mv-on-accent`,
+  used by the Next button and a step's number on both kinds of live page, and it is part of D1. D1 cannot fail
+  on it (black or white always reaches 4.58), so no design that passed is now refused.
+- The newer shapes: sixteen new shapes in shapes.mjs. Eight have an outline of their own (display, limit, tape,
+  store, folder, bucket, cloud, bang), each given as corners by `cornersOf()`: the drawing is that polygon and
+  a line is met by casting it at those corners (`reach()`), so the two cannot disagree. A new shape with an
+  outline is a case in `cornersOf` and nothing else. Eight are a box with something on it or no box at all
+  (tagged, browser, console, datastore, text, brace, brace-right, braces). A bolt, an hourglass and a person
+  are a box with an icon: the thing alone has no room for words, and Mermaid's own drawing of each leaves the
+  words out or under it.
+- A mindmap's bang and cloud use the same two drawings, so nothing is said of them any more.
+- Not done: `rect` and `rounded` are the design's own box, on purpose. A box with no outline still ends its
+  lines where its edge would be, so an arrow stops a little short of the words; Mermaid's does the same.
+  A browser's dots and a console's prompt are in the outline's colour and are faint on a pale design.
+
 ## Waiting on Victor
 
 - **Publishing the site** is done for 0.6.0; after a change, it is the same command. `npm run site:deploy` builds it and deploys it with wrangler, which claims
@@ -389,9 +407,7 @@ browser with the options to pick, as Impeccable's live mode does, and to be clea
    - three to three left to right is drawn in five lanes, its rows apart and shifted: a box's side there is 60px,
      too short to keep four lines' places 16px apart, so a compact grid has crossings beside turns;
    - (done in 0.6.4: lines crowded on one side of a box are held apart by P9;)
-   - of the 53 newer `@{ shape }` names, 32 are drawn as themselves; the 21 that are boxes are mostly drawings
-     (a cloud, a bolt, a person, braces, a folder) rather than outlines, and the hourglass, whose words would sit
-     in its pinch.
+   - (done in 0.6.6: all 53 newer `@{ shape }` names have a drawing.)
 2. **The other kinds**, picked by what Victor's own repositories use, not by Mermaid's list. Twenty are left
    as Mermaid (the `kinds` list of `corpus/index.json`): gantt and journey, the charts (pie, xychart, quadrant,
    sankey, radar, treemap), gitgraph, zenuml and the rest. Each needs a way of drawing of its own.

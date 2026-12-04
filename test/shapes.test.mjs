@@ -257,3 +257,78 @@ describe('shapes: an arrow that points up or down in a wide cell', () => {
     assert.equal(roomIn('arrow-down', wide), roomIn('arrow-down', form.arrowBroad));
   });
 });
+
+// The shapes Mermaid added that had no drawing here: each was a plain box that said what it was only in words.
+const outlined = /** @type {const} */ (['display', 'limit', 'tape', 'store', 'folder', 'bucket', 'cloud', 'bang']);
+const framed = /** @type {const} */ (['tagged', 'browser', 'console', 'datastore', 'text', 'brace', 'brace-right', 'braces']);
+
+describe('shapes: the rest of the newer shapes', () => {
+  /** How far a point is from the nearest edge of an outline drawn as corners. */
+  const off = (/** @type {number[][]} */ pts, /** @type {number} */ px, /** @type {number} */ py) => Math.min(...pts.map(([ax, ay], i) => {
+    const [bx, by] = pts[(i + 1) % pts.length], dx = bx - ax, dy = by - ay;
+    const along = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+    return Math.hypot(px - ax - along * dx, py - ay - along * dy);
+  }));
+  const cornersOf = (/** @type {string} */ main) => (/points="([^"]*)"/.exec(main)?.[1] ?? '').split(' ').map((p) => p.split(',').map(Number));
+
+  it('are all among the shapes Merlive draws', () => {
+    for (const shape of [...outlined, ...framed]) assert.ok(shapes.includes(shape), shape);
+  });
+
+  it('draws each that has an outline of its own as corners, so where a line meets it is the same sum', () => {
+    for (const shape of outlined) assert.match(outlineOf(shape, 0, 0, w, h, 8).main, /^<polygon class="mv-shape" points="/, shape);
+  });
+
+  it('ends a line on the outline: for every side of every one, at the middle and off it, in a box of any size', () => {
+    for (const [bw, bh] of [[w, h], [128, 60], [220, 96]]) for (const shape of outlined) {
+      const pts = cornersOf(outlineOf(shape, 0, 0, bw, bh, 8).main);
+      for (const side of /** @type {const} */ (['top', 'bottom', 'left', 'right'])) {
+        const flat = side === 'top' || side === 'bottom', along = flat ? bw : bh;
+        for (const share of [0, -0.2, 0.2, -0.35, 0.35]) {
+          const o = share * along, d = inset(shape, side, o, bw, bh);
+          assert.ok(d >= 0 && d <= (flat ? bh : bw) / 2 + 0.01, `${shape} ${side} ${o}: ${d}`);
+          const at = side === 'top' ? [bw / 2 + o, d] : side === 'bottom' ? [bw / 2 + o, bh - d] : side === 'left' ? [d, bh / 2 + o] : [bw - d, bh / 2 + o];
+          assert.ok(off(pts, at[0], at[1]) < 0.6, `${shape} ${bw}x${bh}, ${side} at ${o}: ${at} is ${off(pts, at[0], at[1]).toFixed(1)}px off its outline`);
+        }
+      }
+    }
+  });
+
+  it('walks round a cloud and a burst without doubling back, in a box that is short, long or tall', () => {
+    for (const shape of /** @type {const} */ (['cloud', 'bang'])) for (const [bw, bh] of [[112, 38], [160, 60], [320, 60], [128, 120]]) {
+      const pts = cornersOf(outlineOf(shape, 0, 0, bw, bh, 8).main);
+      const longest = Math.max(...pts.map(([x, y], i) => Math.hypot(x - pts[(i + 1) % pts.length][0], y - pts[(i + 1) % pts.length][1])));
+      // A cloud's corners are a few px apart; one that jumped across it would be most of its height away.
+      assert.ok(longest < (shape === 'cloud' ? bh / 3 : 40), `${shape} ${bw}x${bh}: two corners in a row are ${longest.toFixed(0)}px apart`);
+    }
+  });
+
+  it('meets each at the edge of its box in the middle of at least one side, so it fills the footprint it is given', () => {
+    for (const shape of outlined) assert.ok(/** @type {const} */ (['top', 'bottom', 'left', 'right']).some((side) => inset(shape, side, 0, w, h) < 0.6), shape);
+  });
+
+  it('draws the ones that are a box with something on it as that box, met at its edge', () => {
+    for (const shape of framed) {
+      const { main } = outlineOf(shape, 0, 0, w, h, 8);
+      assert.match(main, /^<rect class="mv-shape/, shape);
+      for (const side of /** @type {const} */ (['top', 'bottom', 'left', 'right'])) assert.equal(inset(shape, side, 10, w, h), 0, shape);
+    }
+  });
+
+  it('gives words alone, and words in braces, no outline; and a data store only a line above and below', () => {
+    for (const shape of /** @type {const} */ (['text', 'brace', 'brace-right', 'braces'])) assert.match(outlineOf(shape, 0, 0, w, h, 8).main, /class="mv-shape mv-unboxed"/, shape);
+    assert.equal(outlineOf('text', 0, 0, w, h, 8).more.length, 0);
+    assert.equal(outlineOf('brace', 0, 0, w, h, 8).more.length, 1);
+    assert.equal(outlineOf('braces', 0, 0, w, h, 8).more.length, 2);
+    const store = outlineOf('datastore', 0, 0, w, h, 8);
+    assert.match(store.main, /class="mv-shape mv-open"/);
+    assert.match(store.more[0], /M0,0H160M0,60H160/);
+  });
+
+  it('keeps words clear of what is drawn in a box: a folder’s tab, a browser’s bar, a brace', () => {
+    assert.ok(wordsAt('folder', h).dy > 0 && wordsAt('browser', h).dy > 0 && wordsAt('console', h).dy > 0);
+    assert.ok(wordsAt('brace', h).dx > 0 && wordsAt('brace-right', h).dx < 0 && wordsAt('braces', h).dx === 0);
+    assert.ok(roomIn('braces', w) < roomIn('brace', w) && roomIn('brace', w) < roomIn('box', w));
+    assert.ok(roomIn('store', w) < roomIn('box', w) && roomIn('cloud', w) < roomIn('box', w) && roomIn('bang', w) < roomIn('box', w));
+  });
+});

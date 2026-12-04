@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.6.5 (unreleased)
+## 0.6.6 (unreleased)
+
+- **Words on the accent can be read.** The Next button and a step's number were written in the page's colour
+  on the accent, whatever that came to: white on a site's marigold is 3.2 to 1. They are now in the page's
+  colour or the words' colour, whichever reads better there, and in black or white when neither reaches 4.5 to
+  1. It is part of rule D1, and the setup page's sketch follows it as colours are changed.
+- **Every one of Mermaid's 53 newer shapes has a drawing.** Twenty-one were plain boxes. Drawn as themselves
+  now: a display, a loop's limit, paper tape, stored data, a data store, a folder, a bucket, a cloud, a burst,
+  a tagged box, a browser and a console; words alone and words in braces have no box round them. A bolt, an
+  hourglass and a person are a box that carries a drawing of the thing, since the thing alone has no room for
+  words. Each is known by every name Mermaid gives it, and a line ends on its outline.
+- A mindmap's bang is a burst and its cloud a cloud, where they were a box with a heavy outline and a
+  round-ended box with a dashed one.
+- A new icon, an hourglass; `fa:fa-hourglass` drew a clock.
+
+## 0.6.5 (2026-12-03)
 
 - **Setup's choices are picked on a page, in the browser.** `--setup --open` does what setup does and then
   opens its page, served from this machine only, where a person picks what is a matter of taste. Each pick is
