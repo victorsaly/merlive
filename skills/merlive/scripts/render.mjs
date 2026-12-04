@@ -2,9 +2,9 @@
 // with scripts off); the page around it adds picking and steps. Pure: a model, a layout and a design in, a
 // string out.
 
-import { contrast, kindFill, looksOf, mix, rowShade } from './design.mjs';
+import { contrast, kindFill, looksOf, mix, onAccent, rowShade } from './design.mjs';
 import { runtime } from './runtime.mjs';
-import { asDrawn, form, outlineOf, wordsAt } from './shapes.mjs';
+import { asDrawn, bare, form, outlineOf, wordsAt } from './shapes.mjs';
 import { iconMeasure, icons } from './icons.mjs';
 import { columnsAt, compartmentsOf, measure, textOf, wrap } from './layout.mjs';
 
@@ -85,7 +85,7 @@ export function variables(/** @type {import('./design.mjs').Palette} */ p, /** @
   // What is made from the palette, not chosen: the ground's dots, a frame's fill, and a shadow that is the text
   // colour thinned on a light page and plain dark on a dark one, where a tinted shadow would not show.
   const lightPage = contrast('#000000', p.bg) >= contrast('#ffffff', p.bg);
-  const made = [`--mv-dot:${mix(p.text, p.bg, draw.dot)}`, `--mv-group:${mix(p.text, p.bg, draw.frame)}`, `--mv-shadow:${lightPage ? `${p.text}29` : '#00000080'}`];
+  const made = [`--mv-on-accent:${onAccent(p)}`, `--mv-dot:${mix(p.text, p.bg, draw.dot)}`, `--mv-group:${mix(p.text, p.bg, draw.frame)}`, `--mv-shadow:${lightPage ? `${p.text}29` : '#00000080'}`];
   return [...base, ...each, ...made].join(';');
 }
 
@@ -95,6 +95,9 @@ export function rulesFor(/** @type {import('./design.mjs').Design} */ design, /*
 .mv-shape{fill:var(--mv-node);stroke:var(--mv-stroke);stroke-width:1.5}
 ${design.depth === 'soft' ? '.mv-node{filter:drop-shadow(0 2px 5px var(--mv-shadow))}\n' : ''}${kinds.map((k) => `[data-kind="${k}"] .mv-shape{fill:var(--mv-kf-${k});stroke:var(--mv-k-${k})}`).join('\n')}
 .mv-node .mv-detail{fill:none}
+.mv-node .mv-unboxed{fill:transparent;stroke:none}
+.mv-node .mv-open{stroke:none}
+.mv-node[data-bare]{filter:none}
 ${barred ? '.mv-node .mv-bar{fill:var(--mv-edge);stroke:var(--mv-edge)}\n' : ''}[data-outline~="dashed"] .mv-shape{stroke-dasharray:5 4}
 [data-outline~="heavy"] .mv-shape{stroke-width:2.6}
 .mv-node .mv-rows{font-family:${design.mono};font-size:11.5px;font-weight:400;text-anchor:start;white-space:pre}
@@ -272,7 +275,8 @@ export function inside(/** @type {import('./parse.mjs').Model} */ model, /** @ty
     const stripe = marked ? `<rect class="mv-stripe" x="${n(l + 1)}" y="${n(t + Math.max(round, 1))}" width="${draw.stripe}" height="${n(b.h - 2 * Math.max(round, 1))}"/>` : '';
     // What its author's own style said of its outline: broken, heavy, or both.
     const said = [m.dashed ? 'dashed' : '', m.heavy ? 'heavy' : ''].filter(Boolean).join(' ');
-    const outline = said ? ` data-outline="${said}"` : '';
+    // Words with no box round them: marked, so nothing that is not drawn throws a shadow.
+    const outline = (said ? ` data-outline="${said}"` : '') + (bare.includes(m.shape) ? ' data-bare="yes"' : '');
     return `<g class="mv-node" data-node="${esc(m.id)}" data-kind="${esc(m.kind)}"${outline}${role}>${shape}${stripe}${icon}${above}<text>${words}</text>${sentence}${rows}</g>`;
   });
   // A group's frame, behind everything, with what the group is called at its top left.
@@ -415,7 +419,7 @@ p{margin:0}
 .mv-row{display:flex;gap:8px;flex-wrap:wrap}
 .mv-row .mv-main{margin-left:auto}
 button{font:inherit;font-size:14px;color:var(--mv-text);background:var(--mv-node);border:1px solid var(--mv-stroke);border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
-button.mv-main{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-bg)}
+button.mv-main{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-on-accent)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--mv-accent);outline-offset:2px}
 .mv-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
@@ -442,7 +446,7 @@ summary{cursor:pointer;color:var(--mv-muted);font-size:13px}
 .mv-seq{display:none;pointer-events:none}
 .mv-on .mv-seq{display:block}
 .mv-seq circle{fill:var(--mv-accent)}
-.mv-seq text{font-size:10px;font-weight:700;fill:var(--mv-bg);text-anchor:middle}
+.mv-seq text{font-size:10px;font-weight:700;fill:var(--mv-on-accent);text-anchor:middle}
 #mv-dot circle{fill:var(--mv-accent);stroke:var(--mv-bg);stroke-width:2}
 #mv-dot{pointer-events:none}
 @keyframes mv-flow{to{stroke-dashoffset:-13}}

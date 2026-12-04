@@ -261,11 +261,11 @@ describe('parse: @{ … }', () => {
     assert.deepEqual(m.warnings, []);
   });
 
-  it('knows a shape by any of its names, and draws one it has no drawing for as a box', () => {
+  it('knows a shape by any of its names, and draws one that is a drawing of a thing as a box that carries it', () => {
     const m = flow('A@{ shape: decision }\nB@{ shape: database }\nC@{ shape: terminal }\nD@{ shape: lightning-bolt }\nE@{ shape: hex }\nF@{ shape: dbl-circ }\nG@{ shape: subproc }\nH@{ shape: in-out }\nI@{ shape: manual }\nJ@{ shape: odd }\nK@{ shape: datastore }');
     assert.deepEqual(m.nodes.map((n) => [n.shape, n.kind]), [
       ['diamond', 'decision'], ['cylinder', 'data'], ['pill', 'terminal'], ['box', 'step'], ['hexagon', 'decision'], ['double-circle', 'terminal'],
-      ['subroutine', 'step'], ['lean-right', 'step'], ['trapezoid-alt', 'step'], ['flag', 'step'], ['box', 'data'],
+      ['subroutine', 'step'], ['lean-right', 'step'], ['trapezoid-alt', 'step'], ['flag', 'step'], ['datastore', 'data'],
     ]);
     assert.deepEqual(m.warnings, []);
   });

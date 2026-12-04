@@ -195,6 +195,18 @@ export const looksOf = (/** @type {Design} */ d) =>
   /** @type {['light'|'dark', Palette][]} */ ([['light', d.light], ['dark', d.dark]]).filter(([mode, p]) => p && (d.modes === 'both' || d.modes === mode));
 
 /**
+ * What is written on the accent: a button's word, a step's number. The page's own colour or the words' colour,
+ * whichever reads better there; and when neither can be read on it (an accent half-way between them), black or
+ * white, one of which always can: the least either reaches on any colour is 4.58 to 1.
+ * @param {Palette} p
+ */
+export function onAccent(p) {
+  const best = (/** @type {string[]} */ of) => of.reduce((a, b) => (contrast(b, p.accent) > contrast(a, p.accent) ? b : a));
+  const own = best([p.bg, p.text]);
+  return contrast(own, p.accent) >= colourLimits.text ? own : best(['#000000', '#ffffff']);
+}
+
+/**
  * The two colour rules, for the kinds of box a diagram uses. Used before a diagram is written, and by the setup
  * page as colours are changed, so both say the same.
  * @param {Design} design
@@ -217,6 +229,7 @@ export function colourChecks(design, kinds, shaded = []) {
     need('quiet text on the page', p.muted, p.bg, colourLimits.text);
     need('a line on the page', p.edge, p.bg, colourLimits.line);
     need('the accent on the page', p.accent, p.bg, colourLimits.line);
+    need('words on the accent', onAccent(p), p.accent, colourLimits.text);
     for (const k of kinds) if (p.kinds[k]) need(`the edge of a ${k} box`, p.kinds[k], p.bg, colourLimits.line);
 
     // Only kinds the design gives a colour: the rest share the plain box on purpose.

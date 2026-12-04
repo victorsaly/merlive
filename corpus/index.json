@@ -399,7 +399,7 @@
       "covers": "Every one of the 53 newer shapes",
       "boxes": 53,
       "links": 44,
-      "loses": "Those Merlive has a drawing for are drawn as themselves; the rest are boxes",
+      "loses": "A bolt, an hourglass and a person are each a box that carries a drawing of what it is, where Mermaid draws the thing alone; a rounded box has the design's own corners",
       "has": [
         "bang",
         "browser",
@@ -5822,12 +5822,10 @@
       ],
       "shapes": [
         "box",
-        "box",
-        "box",
+        "bang",
+        "bang",
         "box"
-      ],
-      "says": "a bang (written \"))words((\") has no drawing of its own in Merlive: each is drawn as a box with a heavy outline",
-      "loses": "A bang is a box with a heavy outline, not a burst"
+      ]
     },
     {
       "file": "mindmap/mindmap-shape-cloud.mmd",
@@ -5863,12 +5861,10 @@
       ],
       "shapes": [
         "box",
-        "pill",
-        "pill",
+        "cloud",
+        "cloud",
         "box"
-      ],
-      "says": "a cloud (written \")words(\") has no drawing of its own in Merlive: each is drawn as a round-ended box with a dashed outline",
-      "loses": "A cloud is a round-ended box with a dashed outline, not a cloud"
+      ]
     },
     {
       "file": "mindmap/mindmap-shapes.mmd",

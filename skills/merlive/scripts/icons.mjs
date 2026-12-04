@@ -79,6 +79,7 @@ export const icons = {
 
   // time
   clock: `${ring(8, 8, 6)}M8 4.5V8L10.5 9.5`, // a face and two hands
+  hourglass: `M3.5 2H12.5M3.5 14H12.5M4.5 2C4.5 5.5 8 6.5 8 8C8 9.5 4.5 10.5 4.5 14M11.5 2C11.5 5.5 8 6.5 8 8C8 9.5 11.5 10.5 11.5 14`, // two bulbs that meet at a neck, between two caps
   calendar: `${box(2.5, 3.5, 11, 10.5)}M2.5 6.6H13.5M5.5 2V4.6M10.5 2V4.6`, // a page, its heading and two rings
   spinner: `M8 2V4.6M8 11.4V14M2 8H4.6M11.4 8H14M3.8 3.8L5.6 5.6M10.4 10.4L12.2 12.2M3.8 12.2L5.6 10.4M10.4 5.6L12.2 3.8`, // eight strokes round a middle
   refresh: `M13.4 9A5.5 5.5 0 1 1 12.5 4.9M12.7 1.7V4.9H9.5`, // most of a circle, and an arrowhead
@@ -168,7 +169,7 @@ export const aliases = {
   'bell-slash': 'bell', notification: 'bell', alert: 'bell', 'concierge-bell': 'bell', 'bell-concierge': 'bell',
   'paper-plane': 'send', share: 'send', 'share-alt': 'send', 'share-nodes': 'send', reply: 'send',
   // time
-  time: 'clock', 'clock-four': 'clock', history: 'clock', stopwatch: 'clock', hourglass: 'clock', 'hourglass-half': 'clock', 'hourglass-start': 'clock', 'hourglass-end': 'clock', 'business-time': 'clock', 'user-clock': 'clock',
+  time: 'clock', 'clock-four': 'clock', history: 'clock', stopwatch: 'clock', 'hourglass-half': 'hourglass', 'hourglass-start': 'hourglass', 'hourglass-end': 'hourglass', 'business-time': 'clock', 'user-clock': 'clock',
   'calendar-alt': 'calendar', 'calendar-days': 'calendar', 'calendar-check': 'calendar', 'calendar-day': 'calendar', 'calendar-week': 'calendar', date: 'calendar', schedule: 'calendar',
   'circle-notch': 'spinner', loading: 'spinner',
   sync: 'refresh', 'sync-alt': 'refresh', rotate: 'refresh', 'arrows-rotate': 'refresh', redo: 'refresh', 'redo-alt': 'refresh', 'rotate-right': 'refresh', undo: 'refresh', 'rotate-left': 'refresh', retweet: 'refresh', repeat: 'refresh', recycle: 'refresh', reload: 'refresh', 'arrow-rotate-right': 'refresh', 'arrow-rotate-left': 'refresh',
