@@ -380,6 +380,12 @@ under "where Mermaid still reads better". Victor asked for it after the newer sh
 - Found while checking against main: two to three and four to three left to right were refused and are now
   drawn; three to two left to right and four to three top to bottom are still refused, as they were.
 - Three to three takes about 2.5 seconds to place either way.
+- From review (Copilot, two comments): the columns of a gap are `columnsIn()`, pure and tested on its own
+  (`test/columns.test.mjs`). A line coming up the gap puts nearest the box the one whose port is lowest, where
+  it had been ordered as if it came down; and an outer gap, with no box past it, reaches further out for its
+  columns instead of keeping 40px. Neither happens in any diagram tried yet (the corpus and the neighbouring
+  cases above), so no picture changed. Lines that tie keep the order they came in: before their ports are
+  known every port is 0, and reversing ties there made four to three refused.
 
 ## Waiting on Victor
 

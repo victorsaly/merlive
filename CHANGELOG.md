@@ -9,6 +9,9 @@
 - Lines that run down one gap into the sides of its boxes each have a column of their own, 16px apart, and the
   gap is made as wide as they need. Two could lie on each other there.
 - Two lines are taken off a crowded end together where moving one alone would cross the other (P9).
+- From review: a line coming up a gap (back up the flow) has its column ordered as a line coming down does,
+  the one that turns in first nearest the box; and a gap with no box past it reaches further out for its
+  columns, where three put the innermost 4px from its box.
 - Two to three and four to three, left to right, are drawn; both were refused for lines too close on one end.
 
 ## 0.6.6 (2026-12-07)
