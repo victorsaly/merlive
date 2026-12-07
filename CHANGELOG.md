@@ -5,8 +5,7 @@
 - **Two crowded sides in one diagram are both put right.** From review of 0.6.8: a side's places put in another
   order to keep them apart (P9) are no cheaper, only clearer, so placing the lines again sorted them back. With
   two such sides, the first was put right turn after turn and the second never was: two three-to-two stages in a
-  row, left to right, were refused. Every crowded side is now tried in the one pass, and an order kept is held
-  while the side has the same lines.
+  row, left to right, were refused. Every crowded side is now tried in the one pass.
 
 ## 0.6.8 (2026-12-07)
 

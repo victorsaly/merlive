@@ -408,11 +408,12 @@ left open when it was merged. Victor asked for it to be fixed before deploying.
   and went round again. The next turn placed the lines again to try moving one (`again()`), which sorts every
   side afresh and keeps only what is cheaper, so the order was lost, and the same side was put right again
   until the turns ran out. Two three-to-two stages in a row, left to right, were refused for the second.
-- Now every crowded side is tried in the one pass, and an order kept is `held`: `regroup` puts a side back in
-  it while the side has the same lines.
-- No corpus picture changed, and no example. The test (two three-to-two stages in a row) is put right by trying
-  every side in one pass; a held order is used again after placing the lines anew in a bigger diagram found while
-  looking (three stages, `I|bottom` held across sixteen rebuilds), which is not yet a test.
+- Now every crowded side is tried in the one pass.
+- Holding a kept order across rebuilds was tried too, as Copilot suggested, and taken out from review: no
+  diagram found needs it. Three to five stages of three to two and back, left to right, draw the same with and
+  without it, one of them using a held order sixteen times to no effect. It would matter where one side is put
+  right by its order and a later turn moves a line for another; when a diagram shows that, it is the test for it.
+- No corpus picture changed, and no example.
 
 ## Waiting on Victor
 

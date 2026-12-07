@@ -870,9 +870,6 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       const o = en.end === 's' ? en.r.t : en.r.s;
       return side === 'top' || side === 'bottom' ? o.x : o.y;
     };
-    /** The orders sides were given to keep their lines apart, by side, as which end of which line. */
-    /** @type {Map<string, [Route, 's'|'t'][]>} */
-    const held = new Map();
     /** Which lines share which side of which box, each side's lines in the order of where they come from. */
     const regroup = () => {
       groups.clear();
@@ -903,12 +900,6 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         groups.delete(below);
       }
       for (const [key, list] of groups) list.sort((a, b) => far(a, /** @type {Side} */ (key.split('|')[1])) - far(b, /** @type {Side} */ (key.split('|')[1])));
-      // A side given its order to keep it clear (P9, below) keeps that order while it holds the same lines.
-      for (const [key, order] of held) {
-        const list = groups.get(key);
-        const at = (/** @type {End} */ en) => order.findIndex(([r, end]) => r === en.r && end === en.end);
-        if (list && list.length === order.length && list.every((en) => at(en) >= 0)) list.sort((a, b) => at(a) - at(b));
-      }
     };
     const setOffsets = () => {
       for (const [key, list] of groups) {
@@ -1223,8 +1214,8 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       }
       // Last, the places on a side, moving no line: where a side's places are shared with the box beside it,
       // the line with an arrowhead may take the one further from the middle and the bare end the nearer. Every
-      // crowded side is tried in the one pass, and an order kept is held: placing the lines again (to try moving
-      // one, on the next turn) would otherwise sort it back, since it is no cheaper, only clearer.
+      // crowded side is tried in the one pass: placing the lines again, to try moving one on the next turn, sorts
+      // every side afresh and keeps only what is cheaper, so an order kept on an earlier turn would be lost.
       if (!moved) {
         again();
         for (const [key, list] of groups) {
@@ -1236,7 +1227,6 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
             groups.set(key, o);
             build();
             if (crowding().pairs < crowded.pairs && cost() <= was && shared() <= alongNow) {
-              held.set(key, o.map((en) => /** @type {[Route, 's'|'t']} */ ([en.r, en.end])));
               [kept, moved] = [true, true];
               break;
             }
