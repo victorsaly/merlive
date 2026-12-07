@@ -188,6 +188,35 @@ function boxFor(/** @type {Model} */ model) {
 /** @returns {[Pt,Pt][]} */
 export const segmentsOf = (/** @type {Pt[]} */ pts) => pts.slice(1).map((p, i) => /** @type {[Pt,Pt]} */ ([pts[i], p]));
 
+/**
+ * Where lines that run down one gap between two boxes, and in by their sides, each have their column. A gap is
+ * from `from` to `to` across the flow; `open` is the way it may reach further when there is no box past it (1
+ * or -1), and 0 when there are boxes both sides. Each line goes in by the right side of the box before the gap
+ * or the left side of the one after it, comes down the gap or up it (`up`, a line back up the flow), and meets
+ * its box at `port`, along the flow from the middle of that side.
+ *
+ * Those into one box are nearest it in the order they turn in, so none crosses another on its way: coming down
+ * the gap the one whose port is highest, coming up it the lowest. Columns are as far apart as a crossing keeps
+ * from a turn, since a line of the gap that crosses another does so where that one turns in, and each is a
+ * track's room from the boxes. A gap with no box past it reaches further out for them; `more` is how much wider
+ * one with boxes both sides must be made.
+ */
+export function columnsIn(/** @type {{from:number,to:number,open:number}} */ gap, /** @type {{side:'left'|'right',up:boolean,port:number}[]} */ lines) {
+  /** @typedef {{side:'left'|'right',up:boolean,port:number}} Line */
+  // Whether b, outside a, crosses it: b turns in across a's column, which runs from the room to a's port.
+  const crosses = (/** @type {Line} */ a, /** @type {Line} */ b) => ((a.up ? b.port > a.port : b.port < a.port) ? 1 : 0);
+  // Left to right across the gap: into the box before it innermost first, then into the box after it outermost
+  // first. Lines that tie keep the order they came in, as they do before their ports are known.
+  const across = (/** @type {'left'|'right'} */ side, /** @type {1|-1} */ way) => lines.filter((l) => l.side === side).sort((a, b) => way * (crosses(a, b) - crosses(b, a) || a.port - b.port));
+  const order = [...across('right', 1), ...across('left', -1)];
+  const more = (order.length - 1) * measure.crossClear + 2 * measure.trackEdge - (gap.to - gap.from);
+  let { from, to } = gap;
+  if (more > 0 && gap.open > 0) to += more;
+  if (more > 0 && gap.open < 0) from -= more;
+  const middle = (from + to) / 2;
+  return { at: lines.map((l) => middle + (order.indexOf(l) - (order.length - 1) / 2) * measure.crossClear), more: gap.open ? 0 : Math.max(0, more) };
+}
+
 /** Does a straight, axis-aligned run pass through a box (grown by `grow`)? */
 /**
  * Where a group's name goes along the top of its frame, in the lines given: in the first stretch no line comes
@@ -581,6 +610,10 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
   };
   /** @type {number[]} what a room is made wider by, in the placement being settled, for the tracks of lines that cross in it */
   const grown = [];
+  // And a gap between two lanes is made wider for the lines that run down it into the sides of its boxes, each in
+  // a column of its own: how much more, by the lane on its far side.
+  /** @type {Map<number, number>} */
+  const opened = new Map();
   const wider = Array.from({ length: ranks + 1 }, (_, r) => {
     const frames = most(ends, r - 1) + most(starts, r);
     // From the far end, a frame's top (and its name) is where the frame ends along the flow, not where it starts.
@@ -659,7 +692,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       }
       if (at > 0) aside[at] = Math.max(aside[at] ?? 0, room);
     }
-    const besideBefore = (/** @type {number} */ l) => aside.slice(0, l + 1).reduce((a, b) => a + (b ?? 0), 0);
+    const besideBefore = (/** @type {number} */ l) => aside.slice(0, l + 1).reduce((a, b) => a + (b ?? 0), 0) + [...opened].reduce((a, [at, more]) => a + (at - firstLane <= l ? more : 0), 0);
 
     /** @type {Record<string, Placed>} */
     const nodes = {};
@@ -762,11 +795,48 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     setChannels();
 
     // Lines that cross in the same room between two ranks each get a track there, so none lies on another.
+    // Where each line meets its box, once the lines of a side are shared out (below).
+    /** @typedef {{r:Route,end:'s'|'t',off:number,step:number}} End */
+    /** @type {Map<Route, {s:End,t:End}>} */
+    const endsOf = new Map();
+    // Lines that run down one gap into the sides of its boxes each have a column there, so none lies on another:
+    // those into the box on one side nearest it, the one that turns in first innermost, so none crosses another
+    // on its way in. Coming down the gap that is the one whose port is highest; coming up it (a line back up the
+    // flow), the lowest. One line alone keeps the middle of the gap. Columns are as far apart as a crossing keeps
+    // from a turn: a line of the gap that crosses another does so where that one turns in.
+    // This is known before the rooms are shared out: a track is shared by lines that do not reach each other,
+    // and how far one reaches is to its column.
+    /** The gaps too narrow for their columns to keep a track's room from the boxes, by the lane past them, and by how much. */
+    /** @type {Map<number, number>} */
+    const tight = new Map();
+    const setColumns = () => {
+      /** @type {Map<string, {lines:Route[],from:number,to:number,lane:number|null,toward:number}>} */
+      const gaps = new Map();
+      for (const r of routes.filter((x) => x.shape === 'VHVH')) {
+        const toward = r.tSide === 'right' ? 1 : -1;
+        const next = all.filter((n) => n !== r.t && n.rank === r.t.rank && Math.sign(n.x - r.t.x) === toward).sort((a, b) => Math.abs(a.x - r.t.x) - Math.abs(b.x - r.t.x))[0];
+        const edge = r.t.x + toward * r.t.w / 2, other = next ? next.x - toward * next.w / 2 : edge + toward * laneGap;
+        const [left, right] = toward > 0 ? [r.t, next] : [next, r.t];
+        const key = `${r.t.rank}|${left?.id ?? ''}|${right?.id ?? ''}`;
+        // With no box past the gap, its columns go further out instead, and no box is moved over.
+        const gap = gaps.get(key) ?? { lines: [], from: Math.min(edge, other), to: Math.max(edge, other), lane: left && right ? lane.get(right.id) ?? 0 : null, toward };
+        gap.lines.push(r);
+        gaps.set(key, gap);
+      }
+      tight.clear();
+      for (const gap of gaps.values()) {
+        const lines = gap.lines.map((r) => ({ side: /** @type {'left'|'right'} */ (r.tSide), up: r.s.rank > r.t.rank, port: endsOf.get(r)?.t.off ?? 0 }));
+        const { at, more } = columnsIn({ from: gap.from, to: gap.to, open: gap.lane === null ? gap.toward : 0 }, lines);
+        gap.lines.forEach((r, i) => (r.cx = at[i]));
+        if (more > 0 && gap.lane !== null) tight.set(gap.lane, Math.max(tight.get(gap.lane) ?? 0, more));
+      }
+    };
     /** @type {Map<number, Route[][]>} */
     const rooms = new Map();
     const across = (/** @type {Route} */ r) => (r.shape === 'VHVH' ? r.cx : r.t.x);
     const span = (/** @type {Route} */ r) => [Math.min(r.s.x, across(r)) - bw / 2, Math.max(r.s.x, across(r)) + bw / 2];
     const setRooms = () => {
+      setColumns();
       rooms.clear();
       for (const r of routes.filter((x) => x.shape === 'VHV' || x.shape === 'VHVH').sort((a, b) => span(b)[1] - span(b)[0] - (span(a)[1] - span(a)[0]))) {
         const tracks = rooms.get(r.gap) ?? [];
@@ -794,11 +864,8 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
 
     // Ports. A straight line keeps the middle of its side. The others share the rest, in an order chosen to
     // cross as little as possible.
-    /** @typedef {{r:Route,end:'s'|'t',off:number,step:number}} End */
     /** @type {Map<string, End[]>} */
     const groups = new Map();
-    /** @type {Map<Route, {s:End,t:End}>} */
-    const endsOf = new Map();
     const far = (/** @type {End} */ en, /** @type {Side} */ side) => {
       const o = en.end === 's' ? en.r.t : en.r.s;
       return side === 'top' || side === 'bottom' ? o.x : o.y;
@@ -887,6 +954,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       spread.clear();
       for (let again = true; again;) {
         setOffsets();
+        setColumns();
         setTracks();
         routes.forEach(draw);
         stepAside();
@@ -935,7 +1003,7 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         build();
       }
     }
-    if (!thorough) return { nodes, all, routes, cost: cost(), short: short() };
+    if (!thorough) return { nodes, all, routes, cost: cost(), short: short(), tight: new Map(tight) };
     // Trying every order is only affordable for a few lines on a side, or a few tracks in a room; four makes
     // twenty-four orders. What can be reordered: the lines on one side of a box, and the tracks of one room.
     const few = 4, passes = 3, most = 10;
@@ -1088,10 +1156,13 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       let moved = false;
       // The line from nearest first: what comes across in the room before a box comes from beside it, inside
       // those that come from further off and in by its side, so none of them has to cross another.
-      const nearest = now.lines.filter((r) => r.ways.length > 1).sort((a, b) => Math.abs(a.s.x - a.t.x) - Math.abs(b.s.x - b.t.x));
+      // One more way for a line that turns in the room before its box: down the gap beside the box and in by its
+      // side, which left to right is the long side of a box whose end holds three lines at most.
+      const waysOf = (/** @type {Route} */ r) => [...r.ways, ...(r.shape === 'VHV' && r.s.x !== r.t.x && !bars.has(r.e.to) ? [{ shape: 'VHVH', sSide: r.sSide, tSide: r.s.x > r.t.x ? 'right' : 'left', gap: r.gap }] : [])];
+      const nearest = now.lines.filter((r) => waysOf(r).length > 1).sort((a, b) => Math.abs(a.s.x - a.t.x) - Math.abs(b.s.x - b.t.x));
       for (const r of nearest) {
         const was = { shape: r.shape, sSide: r.sSide, tSide: r.tSide, gap: r.gap, cx: r.cx };
-        for (const way of r.ways) {
+        for (const way of waysOf(r)) {
           if (way.shape === was.shape && way.sSide === was.sSide && way.tSide === was.tSide && (way.gap ?? was.gap) === was.gap) continue;
           Object.assign(r, way);
           again();
@@ -1103,12 +1174,36 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         }
         if (moved) break;
       }
+      // Two lines into one side from the same way each cross the other if only one of them leaves it, so no one
+      // move is free where both together are: two that meet the same side of the same box are tried together.
+      for (let i = 0; !moved && i < nearest.length; i++) {
+        for (let j = i + 1; !moved && j < nearest.length; j++) {
+          const [a, b] = [nearest[i], nearest[j]];
+          if (a.t !== b.t || a.tSide !== b.tSide) continue;
+          const was = [a, b].map((r) => ({ shape: r.shape, sSide: r.sSide, tSide: r.tSide, gap: r.gap, cx: r.cx }));
+          const other = (/** @type {Route} */ r, /** @type {typeof was[0]} */ w) => waysOf(r).filter((way) => !(way.shape === w.shape && way.sSide === w.sSide && way.tSide === w.tSide && (way.gap ?? w.gap) === w.gap));
+          for (const wa of other(a, was[0])) {
+            for (const wb of other(b, was[1])) {
+              Object.assign(a, wa);
+              Object.assign(b, wb);
+              again();
+              if (crowding().pairs < now.pairs && cost() <= before && shared() <= along) {
+                moved = true;
+                break;
+              }
+              Object.assign(a, was[0]);
+              Object.assign(b, was[1]);
+            }
+            if (moved) break;
+          }
+        }
+      }
       if (!moved) {
         again();
         break;
       }
     }
-    return { nodes, all, routes, cost: cost(), short: short() };
+    return { nodes, all, routes, cost: cost(), short: short(), tight: new Map(tight) };
   };
 
   // A room whose lines cross, with more tracks than it holds 16px apart, is made wider for them, and everything
@@ -1116,9 +1211,11 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
   // is costed so, or one would lose for crossings that only its squeezing made.
   const settle = (/** @type {boolean} */ thorough, fine = false) => {
     grown.length = 0;
+    opened.clear();
     let settled = settleOnce(thorough, fine);
-    for (let again = 0; again < 3 && settled.short.size; again++) {
+    for (let again = 0; again < 3 && (settled.short.size || settled.tight.size); again++) {
       for (const [gap, more] of settled.short) grown[gap + 1] = (grown[gap + 1] ?? 0) + more;
+      for (const [at, more] of settled.tight) opened.set(at, (opened.get(at) ?? 0) + more);
       settled = settleOnce(thorough, fine);
     }
     return settled;

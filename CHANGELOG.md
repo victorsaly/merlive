@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.6.6 (unreleased)
+## 0.6.7 (unreleased)
+
+- **Three to three left to right is three beside three.** `A & B & C --> D & E & F` was drawn in five lanes,
+  its rows apart and shifted. Left to right the end of a box is 44px: it holds three lines, and not the places
+  their crossings need clear of each other's turns. A line now comes in by the long side of its box when the
+  end is full, down the gap beside it, and the nine crossings it forces are all it has.
+- Lines that run down one gap into the sides of its boxes each have a column of their own, 16px apart, and the
+  gap is made as wide as they need. Two could lie on each other there.
+- Two lines are taken off a crowded end together where moving one alone would cross the other (P9).
+- From review: a line coming up a gap (back up the flow) has its column ordered as a line coming down does,
+  the one that turns in first nearest the box; and a gap with no box past it reaches further out for its
+  columns, where three put the innermost 4px from its box.
+- Two to three and four to three, left to right, are drawn; both were refused for lines too close on one end.
+
+## 0.6.6 (2026-12-07)
 
 - **Words on the accent can be read.** The Next button and a step's number were written in the page's colour
   on the accent, whatever that came to: white on a site's marigold is 3.2 to 1. They are now in the page's

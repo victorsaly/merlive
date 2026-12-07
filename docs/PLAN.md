@@ -343,7 +343,7 @@ browser with the options to pick, as Impeccable's live mode does, and to be clea
 - Not looked at in a real browser by a person: the page was rendered headless, and the saving was exercised by
   the tests, not by clicking.
 
-**0.6.6** (not released yet), the pull request from the branch `accent-words-and-shapes`. Victor asked for the
+**0.6.6** (7 December 2026), pull request 29 from the branch `accent-words-and-shapes`. Victor asked for the
 Next button's contrast first, then the newer shapes.
 - Words on the accent: `onAccent()` in design.mjs gives the page's colour or the words' colour, whichever reads
   better on the accent, and black or white when neither reaches 4.5 to 1. It is the variable `--mv-on-accent`,
@@ -360,6 +360,32 @@ Next button's contrast first, then the newer shapes.
 - Not done: `rect` and `rounded` are the design's own box, on purpose. A box with no outline still ends its
   lines where its edge would be, so an arrow stops a little short of the words; Mermaid's does the same.
   A browser's dots and a console's prompt are in the outline's colour and are faint on a pale design.
+
+**0.6.7** (not released yet), the pull request from the branch `three-to-three`: the last of the three things
+under "where Mermaid still reads better". Victor asked for it after the newer shapes.
+- Why it was five lanes: left to right the end of a box is 44px. With every line into an end, each lane has
+  three levels for six line ends, and the lines leaving a box and those entering the one beside it need levels
+  apart or they run on each other; worked through, every way of sharing three levels has two lines on one. The
+  note here before said "60px, four places 16px apart": the same thing, less exactly.
+- What it took, each a general change in layout.mjs:
+  - the gap route (`VHVH`: along, across in its room, down the gap beside the box and into its side) is one of
+    the ways a crowded side may give a line up (`waysOf`), where it was only tried for a crossing beside a turn;
+  - lines down one gap each have a column (`setColumns`), 16px apart, the one that turns in first nearest its
+    box; they all had the middle of the gap, so a second was refused for lying on the first;
+  - a gap too narrow for its columns to stay 12px from the boxes is made wider (`tight`, `opened`), as a room
+    is for its tracks (`short`, `grown`), and everything is settled again;
+  - two lines that meet one side of one box are moved off it together when no one move is free: one alone
+    crosses the other.
+- No corpus picture changed, and no example. The corpus has no three to three: it is in the tests.
+- Found while checking against main: two to three and four to three left to right were refused and are now
+  drawn; three to two left to right and four to three top to bottom are still refused, as they were.
+- Three to three takes about 2.5 seconds to place either way.
+- From review (Copilot, two comments): the columns of a gap are `columnsIn()`, pure and tested on its own
+  (`test/columns.test.mjs`). A line coming up the gap puts nearest the box the one whose port is lowest, where
+  it had been ordered as if it came down; and an outer gap, with no box past it, reaches further out for its
+  columns instead of keeping 40px. Neither happens in any diagram tried yet (the corpus and the neighbouring
+  cases above), so no picture changed. Lines that tie keep the order they came in: before their ports are
+  known every port is 0, and reversing ties there made four to three refused.
 
 ## Waiting on Victor
 
@@ -404,8 +430,9 @@ Next button's contrast first, then the newer shapes.
 ## Next, in this order
 
 1. **Where Mermaid still reads better**, from the comparison page:
-   - three to three left to right is drawn in five lanes, its rows apart and shifted: a box's side there is 60px,
-     too short to keep four lines' places 16px apart, so a compact grid has crossings beside turns;
+   - (done in 0.6.7: three to three left to right is three beside three;)
+   - three to two left to right, and four to three top to bottom, are still refused (P9 and P4): found while
+     checking 0.6.7 against main, where they were refused too;
    - (done in 0.6.4: lines crowded on one side of a box are held apart by P9;)
    - (done in 0.6.6: all 53 newer `@{ shape }` names have a drawing.)
 2. **The other kinds**, picked by what Victor's own repositories use, not by Mermaid's list. Twenty are left
