@@ -910,12 +910,26 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         // far as a corner's round allows; a bar has no corners and no words, so its whole face is theirs.
         const needs = (half === 'all' ? (list.length - 1) / 2 : list.length) * measure.portClear;
         const reach = Math.max(length * measure.portShare, Math.min(length / 2 - (bars.has(id) ? measure.barEnd : measure.cornerClear), needs));
+        // Where the places are shared with the box under it, a line leaving this box and one entering that one,
+        // side by side, cross (when they do) as far from the turn of one as their places are apart: there they
+        // are a crossing's clearance apart, as far as the side has room, so the two read as passing.
+        const boxOf = (/** @type {End} */ en) => (en.end === 's' ? en.r.s : en.r.t);
+        const meets = list.slice(1).map((en, i) => boxOf(en) !== boxOf(list[i]));
+        const edges = meets.filter(Boolean).length;
+        const room = length / 2 - (bars.has(id) ? measure.barEnd : measure.cornerClear);
         if (half === 'all') {
           const step = list.length > 1 ? Math.min(measure.portStep, (2 * reach) / (list.length - 1)) : 0;
-          list.forEach((en, i) => Object.assign(en, { step, off: (i - (list.length - 1) / 2) * step }));
+          const more = edges ? Math.max(0, Math.min(measure.crossClear - step, (2 * room - (list.length - 1) * step) / edges)) : 0;
+          const at = list.map((_, i) => i * step + more * meets.slice(0, i).filter(Boolean).length);
+          const middle = (at[at.length - 1] ?? 0) / 2;
+          list.forEach((en, i) => Object.assign(en, { step, off: at[i] - middle }));
         } else {
           const step = Math.min(measure.portStep, reach / list.length);
-          list.forEach((en, i) => Object.assign(en, { step, off: half === 'low' ? -step * (list.length - i) : step * (i + 1) }));
+          const more = edges ? Math.max(0, Math.min(measure.crossClear - step, (room - list.length * step) / edges)) : 0;
+          // Counted out from the middle: the nearest is the last of a low half and the first of a high one.
+          const out = half === 'low' ? [...list].reverse() : list;
+          const apart = half === 'low' ? [...meets].reverse() : meets;
+          out.forEach((en, i) => Object.assign(en, { step, off: (half === 'low' ? -1 : 1) * ((i + 1) * step + more * apart.slice(0, i).filter(Boolean).length) }));
         }
       }
     };
@@ -1198,10 +1212,29 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
           }
         }
       }
+      // Last, the places on a side, moving no line: where a side's places are shared with the box beside it,
+      // the line with an arrowhead may take the one further from the middle and the bare end the nearer.
       if (!moved) {
         again();
-        break;
+        const settled = crowding();
+        for (const [key, list] of groups) {
+          if (moved || list.length < 2 || list.length > few || !list.some((en) => settled.lines.includes(en.r))) continue;
+          const was = cost(), alongNow = shared();
+          for (const o of orders(list)) {
+            groups.set(key, o);
+            build();
+            if (crowding().pairs < settled.pairs && cost() <= was && shared() <= alongNow) {
+              moved = true;
+              break;
+            }
+          }
+          if (!moved) {
+            groups.set(key, list);
+            build();
+          }
+        }
       }
+      if (!moved) break;
     }
     return { nodes, all, routes, cost: cost(), short: short(), tight: new Map(tight) };
   };

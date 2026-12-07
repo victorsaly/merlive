@@ -181,6 +181,12 @@ their own there, 16 px from the next (a line of the gap crosses another where th
 keeps that far from a turn), the one that turns in first nearest its box; the gap is made as wide as its columns
 need to stay 12 px from the boxes either side.
 
+A box and the box under it share the places on the half of a side between them (P5): a line leaving the one
+and a line entering the other, side by side there, are 16 px apart where the side has room, since if they cross
+they cross that far from the turn of one (P4). When a side is still too full and no line can be moved, its shared
+places are tried in another order: the line with an arrowhead may take the place further from the middle, and a
+bare end, which this rule does not hold, the nearer.
+
 A junction is a point and a fork or a join is a bar. Lines gather on them because that is what they say, so
 they are not held to this.
 

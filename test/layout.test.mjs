@@ -289,6 +289,24 @@ describe('layout: two boxes that each lead to the same two', () => {
     }
   });
 
+  // Where a box's places are shared with the box under it, a line leaving the one and a line entering the other
+  // cross as far from a turn as their places are apart. Four to three top to bottom had them 10px apart.
+  it('keeps a line leaving a box and one entering the box under it a crossing\'s clearance apart, so four to three is drawn', () => {
+    const model = parse('flowchart TD\nA & B & C & G --> D & E & F'), lay = layout(model);
+    assert.deepEqual(score(model, lay, builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
+    const edges = Object.values(lay.edges);
+    edges.forEach((a, i) => edges.slice(i + 1).forEach((b) => {
+      for (const c of crossingsOf(a.points, b.points)) assert.ok(c.clear >= measure.crossClear, `${a.id} and ${b.id} cross ${c.clear}px from a turn`);
+    }));
+  });
+
+  // Left to right the end of a box is 44px and its places are shared with the box beside it: the line with an
+  // arrowhead takes the one further from the middle, so it is not 6.8px from the line already there.
+  it('gives the place further out to the line with an arrowhead, so three to two left to right is drawn', () => {
+    const model = parse('flowchart LR\nA & B & C --> D & E');
+    assert.deepEqual(score(model, layout(model), builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
+  });
+
   // Lines that run down one gap each have a column of their own, a crossing's clearance from the next, and the
   // gap is made as wide as they need: none comes nearer a box than a track does.
   it('gives each line down a gap between two boxes a column of its own, clear of both boxes', () => {

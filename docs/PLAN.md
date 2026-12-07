@@ -361,7 +361,7 @@ Next button's contrast first, then the newer shapes.
   lines where its edge would be, so an arrow stops a little short of the words; Mermaid's does the same.
   A browser's dots and a console's prompt are in the outline's colour and are faint on a pale design.
 
-**0.6.7** (not released yet), the pull request from the branch `three-to-three`: the last of the three things
+**0.6.7** (7 December 2026), pull request 30 from the branch `three-to-three`: the last of the three things
 under "where Mermaid still reads better". Victor asked for it after the newer shapes.
 - Why it was five lanes: left to right the end of a box is 44px. With every line into an end, each lane has
   three levels for six line ends, and the lines leaving a box and those entering the one beside it need levels
@@ -386,6 +386,21 @@ under "where Mermaid still reads better". Victor asked for it after the newer sh
   columns instead of keeping 40px. Neither happens in any diagram tried yet (the corpus and the neighbouring
   cases above), so no picture changed. Lines that tie keep the order they came in: before their ports are
   known every port is 0, and reversing ties there made four to three refused.
+
+**0.6.8** (not released yet), the pull request from the branch `refused-two`: the two diagrams 0.6.7 found
+still refused. Victor asked for them next.
+- Four to three top to bottom: a box's places shared with the box under it (`regroup`) were 10px apart, so a line
+  leaving the upper box and one entering the lower crossed 10px from the turn of one. `setOffsets` now puts a
+  line of one box and a line of the other, side by side in a shared group, 16px apart, as far as the side has
+  room past the rest; the cheapest order then puts each box's lines together, one gap of 16 between them.
+- Three to two left to right: D's end shares its places with A's, three lines in 13.6px a half, so C's line
+  came in 6.8px from A's. The crowded-side loop (P9), when no line can be moved, now tries each order of a
+  crowded side's shared places, moving no line, kept only where it adds no cost and lays no line on another. It
+  is last on purpose: tried first, it took the place a line needed to move, and three to three was refused.
+- No corpus picture changed, and no example. Checked against 0.6.7 on nineteen diagrams of two to five boxes
+  each side, both ways: three were refused and are drawn (three to two left to right, four to three top to
+  bottom, with and without a start box), three to three top to bottom went from ten crossings to nine, and the
+  rest are as they were. Four to two left to right is still refused.
 
 ## Waiting on Victor
 
@@ -431,8 +446,8 @@ under "where Mermaid still reads better". Victor asked for it after the newer sh
 
 1. **Where Mermaid still reads better**, from the comparison page:
    - (done in 0.6.7: three to three left to right is three beside three;)
-   - three to two left to right, and four to three top to bottom, are still refused (P9 and P4): found while
-     checking 0.6.7 against main, where they were refused too;
+   - (done in 0.6.8: three to two left to right and four to three top to bottom are drawn;)
+   - four to two left to right is still refused (P4 and P9), as it was before 0.6.8;
    - (done in 0.6.4: lines crowded on one side of a box are held apart by P9;)
    - (done in 0.6.6: all 53 newer `@{ shape }` names have a drawing.)
 2. **The other kinds**, picked by what Victor's own repositories use, not by Mermaid's list. Twenty are left

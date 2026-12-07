@@ -1,6 +1,16 @@
 # Changelog
 
-## 0.6.7 (unreleased)
+## 0.6.8 (unreleased)
+
+- **Three to two left to right, and four to three top to bottom, are drawn.** Both were refused.
+- Where a box's places on a side are shared with the box under it, a line leaving the one and a line entering
+  the other are a crossing's clearance apart (16px), as far as the side has room: when they cross, they cross
+  that far from the turn of one. They were 10px apart, which P4 refuses.
+- A crowded side (P9) tries its shared places in another order before giving up, moving no line: the line with
+  an arrowhead may take the place further from the middle, and a bare end the nearer.
+- Three to three top to bottom has the nine crossings it forces, where it had ten.
+
+## 0.6.7 (2026-12-07)
 
 - **Three to three left to right is three beside three.** `A & B & C --> D & E & F` was drawn in five lanes,
   its rows apart and shifted. Left to right the end of a box is 44px: it holds three lines, and not the places
