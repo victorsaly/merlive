@@ -33,8 +33,8 @@ export const drawnAs = {
   rounded: { shape: 'box' },
   circle: { shape: 'pill' },
   hexagon: { shape: 'hexagon' },
-  bang: { shape: 'box', heavy: true, said: 'a bang (written "))words((") has no drawing of its own in Merlive: each is drawn as a box with a heavy outline' },
-  cloud: { shape: 'pill', dashed: true, said: 'a cloud (written ")words(") has no drawing of its own in Merlive: each is drawn as a round-ended box with a dashed outline' },
+  bang: { shape: 'bang' },
+  cloud: { shape: 'cloud' },
 };
 
 // How each shape is written round its words: what opens it, what closes it. The longer are tried first, since

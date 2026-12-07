@@ -52,7 +52,7 @@ import { isSequence, parseSequence } from './sequence.mjs';
 // Longest opener first, so "([" is not read as "(" and then "[". A shape that leans may close either way: it
 // closes at whichever comes first, and which it is says which shape. The flag (">words]") opens with no bracket.
 // "store" is not a shape: it is a plain box of the kind that holds data.
-/** @typedef {Shape|'store'} Read */
+/** @typedef {Shape|'bolt'|'hourglass'|'person'} Read */
 /** @type {[string, [string, Read][]][]} */
 const OPENERS = [
   ['(((', [[')))', 'double-circle']]],
@@ -160,13 +160,32 @@ const SHAPES = {
   diamond: ['diam', 'decision', 'diamond', 'question'],
   hexagon: ['hex', 'hexagon', 'prepare'],
   cylinder: ['cyl', 'cylinder', 'database', 'db', 'h-cyl', 'das', 'horizontal-cylinder', 'lin-cyl', 'disk', 'lined-cylinder'],
-  store: ['datastore', 'data-store', 'bow-rect', 'bow-tie-rectangle', 'stored-data'],
+  store: ['bow-rect', 'bow-tie-rectangle', 'stored-data'],
+  datastore: ['datastore', 'data-store'],
   subroutine: ['fr-rect', 'framed-rectangle', 'subproc', 'subprocess', 'subroutine'],
   'lean-right': ['lean-r', 'lean-right', 'in-out'],
   'lean-left': ['lean-l', 'lean-left', 'out-in'],
   trapezoid: ['trap-b', 'priority', 'trapezoid', 'trapezoid-bottom'],
   'trapezoid-alt': ['trap-t', 'inv-trapezoid', 'manual', 'trapezoid-top'],
   flag: ['odd'],
+  tape: ['flag', 'paper-tape'],
+  display: ['curv-trap', 'curved-trapezoid', 'display'],
+  limit: ['notch-pent', 'loop-limit', 'notched-pentagon'],
+  folder: ['folder'],
+  bucket: ['bucket'],
+  cloud: ['cloud'],
+  bang: ['bang'],
+  tagged: ['tag-rect', 'tag-proc', 'tagged-process', 'tagged-rectangle'],
+  browser: ['browser'],
+  console: ['console'],
+  text: ['text'],
+  brace: ['brace', 'brace-l', 'comment'],
+  'brace-right': ['brace-r'],
+  braces: ['braces'],
+  // Three that are a drawing of a thing, not an outline to put words in: each is a box that carries that drawing.
+  bolt: ['bolt', 'com-link', 'lightning-bolt'],
+  hourglass: ['hourglass', 'collate'],
+  person: ['person'],
   document: ['doc', 'document', 'lin-doc', 'lined-document', 'tag-doc', 'tagged-document'],
   documents: ['docs', 'documents', 'st-doc', 'stacked-document'],
   card: ['notch-rect', 'card', 'notched-rectangle'],
@@ -374,8 +393,11 @@ export function parse(src) {
 
   /** Gives a box its shape. A cylinder is a store of data, and so is of the kind that holds data, like one only named as a store. */
   const shape = (/** @type {Node} */ n, /** @type {Read} */ as) => {
-    n.shape = as === 'store' ? 'box' : as;
-    if ((as === 'store' || as === 'cylinder') && !n.kind) n.kind = 'data';
+    const carried = { bolt: 'bolt', hourglass: 'hourglass', person: 'user' }[/** @type {string} */ (as)];
+    n.shape = carried ? 'box' : /** @type {Shape} */ (as);
+    // The drawing the shape stands for, unless its author chose an icon of their own.
+    if (carried) n.icon ??= carried;
+    if ((as === 'store' || as === 'datastore' || as === 'cylinder') && !n.kind) n.kind = 'data';
   };
 
   /** Reads `A`, `A[Label]`, `A{Label}:::kind`, `A@{ shape: diam, label: "Label" }` at pos. */

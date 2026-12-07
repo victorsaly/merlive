@@ -345,7 +345,7 @@ p{margin:0}
 .mv-row{display:flex;gap:8px;flex-wrap:wrap}
 .mv-row .mv-main{margin-left:auto}
 button{font:inherit;font-size:14px;color:var(--mv-text);background:var(--mv-node);border:1px solid var(--mv-stroke);border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
-button.mv-main{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-bg)}
+button.mv-main{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-on-accent)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--mv-accent);outline-offset:2px}
 .mv-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
@@ -366,6 +366,7 @@ summary{cursor:pointer;color:var(--mv-muted);font-size:13px}
 .mv-on .mv-head,.mv-sel .mv-head{fill:var(--mv-accent)}
 .mv-on .mv-cross,.mv-sel .mv-cross,.mv-on .mv-open,.mv-sel .mv-open{stroke:var(--mv-accent)}
 .mv-on .mv-num circle,.mv-sel .mv-num circle{fill:var(--mv-accent)}
+.mv-on .mv-num text,.mv-sel .mv-num text{fill:var(--mv-on-accent)}
 .mv-sel .mv-shape,.mv-node:focus-visible .mv-shape{stroke:var(--mv-accent);stroke-width:3}
 .mv-stage{border-radius:${Math.min(design.radius, 14)}px;padding:8px 0${design.ground === 'dots' ? `;background-image:radial-gradient(var(--mv-dot) 1px,transparent 1.3px);background-size:${show.dots}px ${show.dots}px` : ''}}
 #mv-dot circle{fill:var(--mv-accent);stroke:var(--mv-bg);stroke-width:2}

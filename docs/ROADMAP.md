@@ -50,8 +50,8 @@ and words (entity codes, Markdown strings, icons). What is left of flowcharts:
 
 1. **Bottom-to-top and right-to-left** are drawn the other way round, and said.
 2. **A group's own direction** is read past: it runs the way the rest does.
-3. **Twelve shapes are drawn as themselves; the newer ones are not yet**: a document, a cloud, a person and the
-   rest of the `@{ shape }` list are boxes that say what they are in words.
+3. (Done in 0.6.6.) Every one of the 53 newer shapes has a drawing: a bolt, an hourglass and a person are a box
+   that carries a drawing of the thing, since the thing alone has no room for words.
 
 Reading `&` brought out a fourth thing, now done: two boxes that each lead to the same two (`A & B --> C & D`)
 were refused. The lines that swap sides no longer lie on each other, and P4 allows the one crossing such a

@@ -19,8 +19,11 @@ What only some diagrams need. SKILL.md has the everyday path.
 | ``A["`**Bold** and *italic*`"]`` | A Markdown string: its words, its own line breaks, and what it makes bold or italic. On a link's words the stars come off and the words are plain |
 | `#quot;`, `#9829;` | An entity code becomes its character |
 | `fa:fa-truck Shipped` | An icon is drawn beside its words. The drawing is Merlive's own (seventy-two of them, found by any name Font Awesome has used): nothing is fetched. One Merlive has no drawing for, or a brand's mark, is left out and named in a `note,` line |
-| `A@{ shape: diam, label: "In stock?" }` | A box written the newer way, on one line or several. Its label is kept. Every shape in the rows above is drawn as itself, by any of Mermaid's names for it; a shape Merlive has no drawing for is a box |
-| `A@{ shape: doc }`, `docs`, `notch-rect`, `lin-rect`, `st-rect`, `div-rect`, `win-pane`, `sl-rect`, `delay`, `tri`, `flip-tri`, `fork`, `join` | Each drawn as itself, by any of Mermaid's names for it: a document with a waved foot, a stack of documents, a card with its corner cut, a box with a rule down its side, a stack of boxes, a box with a rule across its top, a window pane, a box whose top slopes, a delay with a round end, a triangle, one turned over, and a fork or a join as a bar across the flow. Mermaid's drawings (a cloud, a bolt, a person, braces) are boxes |
+| `A@{ shape: diam, label: "In stock?" }` | A box written the newer way, on one line or several. Its label is kept. Every shape in the rows above and below is drawn as itself, by any of Mermaid's names for it; a name Mermaid does not have is a box |
+| `A@{ shape: doc }`, `docs`, `notch-rect`, `lin-rect`, `st-rect`, `div-rect`, `win-pane`, `sl-rect`, `delay`, `tri`, `flip-tri`, `fork`, `join` | Each drawn as itself, by any of Mermaid's names for it: a document with a waved foot, a stack of documents, a card with its corner cut, a box with a rule down its side, a stack of boxes, a box with a rule across its top, a window pane, a box whose top slopes, a delay with a round end, a triangle, one turned over, and a fork or a join as a bar across the flow. |
+| `A@{ shape: curv-trap }`, `notch-pent`, `flag`, `bow-rect`, `datastore`, `folder`, `bucket`, `cloud`, `bang`, `tag-rect`, `browser`, `console` | Each drawn as itself: a display with a point and a round end, a loop's limit with its top corners cut, paper tape waved above and below, stored data bowed at both sides, a data store as a line above and a line below, a folder with its tab, a bucket with its rim, a cloud, a burst, a box with a tag across its corner, a browser with its bar, a console with its prompt. A store of either kind is among the data, as a cylinder is |
+| `A@{ shape: text }`, `brace`, `brace-r`, `braces` | Words with no box round them, alone or beside one brace or between two. A line still ends where the box would be |
+| `A@{ shape: bolt }`, `hourglass`, `person` | A box that carries Merlive's own drawing of the thing beside its words, unless its author gave it an icon: Mermaid draws the thing alone, with no room for words |
 | `A@{ icon: "fa:user", label: "Buyer" }` | A box with its label, and Merlive's own drawing of the icon beside it |
 | `A@{ img: "…", label: "…" }` | A box with its label. The image is left out: a page of Merlive fetches nothing |
 | `A@{ row: 1, column: 2 }`, `g@{ view: collapsed }` | Read past: placement is Merlive's, and a group is drawn open |
@@ -322,8 +325,8 @@ look: the root in the middle, and a colour for each branch.
 | `[Square]`, `(Rounded)`, bare words | The design's own box, whose corners are the design's. A mindmap with both a square and a rounded box is told, once, that they are drawn alike |
 | `((Circle))` | A round-ended box |
 | `{{Hexagon}}` | A hexagon. A shape says nothing more in a mindmap: a hexagon is no decision and a circle no start or end, as they are in a flowchart, so every box is of one kind unless a class says otherwise |
-| `))Bang((` | A box with a heavy outline: there is no burst here. Said once |
-| `)Cloud(` | A round-ended box with a dashed outline: there is no cloud here. Said once |
+| `))Bang((` | A burst, as a flowchart's `bang` is |
+| `)Cloud(` | A cloud, as a flowchart's `cloud` is |
 | `((Ordering))`, with no id before it | The same shapes; the id is made from the words |
 | `Costs (each month)` | What Mermaid reads it as: a rounded box with the id `Costs` that says "each month". Words with a bracket in them go in quotes inside a shape: `a["Costs (each month)"]` |
 | `a["Paid: in full (or in part)"]` | Words in quotes, with what a bracket would otherwise end |

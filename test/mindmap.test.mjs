@@ -125,15 +125,12 @@ describe('mindmap: shapes', () => {
     ]);
   });
 
-  it('draws a bang as a box with a heavy outline and a cloud as a round-ended box with a dashed one, and says each once', () => {
+  it('draws a bang as a burst and a cloud as a cloud, with nothing to say of either', () => {
     const m = map('  Root\n    a))Late((\n    b))Lost((\n    c)Maybe(\n    d)Perhaps(');
     assert.deepEqual(m.nodes.slice(1).map((n) => [n.label, n.shape, n.heavy ?? false, n.dashed ?? false]), [
-      ['Late', 'box', true, false], ['Lost', 'box', true, false], ['Maybe', 'pill', false, true], ['Perhaps', 'pill', false, true],
+      ['Late', 'bang', false, false], ['Lost', 'bang', false, false], ['Maybe', 'cloud', false, false], ['Perhaps', 'cloud', false, false],
     ]);
-    assert.deepEqual(m.warnings, [
-      'line 3: a bang (written "))words((") has no drawing of its own in Merlive: each is drawn as a box with a heavy outline',
-      'line 5: a cloud (written ")words(") has no drawing of its own in Merlive: each is drawn as a round-ended box with a dashed outline',
-    ]);
+    assert.deepEqual(m.warnings, []);
   });
 
   it('says once that a square and a rounded box are drawn alike, when a mindmap has both', () => {
@@ -321,7 +318,6 @@ describe('mindmap: the corpus', () => {
     const models = list.map((s) => parse(readFileSync(join(root, 'corpus', s.file), 'utf8')));
     const nodes = models.flatMap((m) => m.nodes);
     for (const shape of new Set(Object.values(drawnAs).map((d) => d.shape))) assert.ok(nodes.some((n) => n.shape === shape), shape);
-    assert.ok(nodes.some((n) => n.heavy) && nodes.some((n) => n.dashed), 'a bang and a cloud');
     assert.ok(nodes.some((n) => n.icon) && nodes.some((n) => n.emphasis?.some((r) => r.strong)) && nodes.some((n) => n.emphasis?.some((r) => r.em)) && nodes.some((n) => n.breaks));
     assert.ok(nodes.some((n) => n.kind !== 'root' && n.kind !== 'step'), 'a class');
   });

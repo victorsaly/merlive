@@ -57,7 +57,7 @@ const colourNames = { bg: 'Page', node: 'Box', stroke: 'Box edge', text: 'Words'
  * @param {{lines:string[],pace:number}} walk the lines of the main path, in order, and how fast a dot walks them
  */
 export function setupRuntime(state, kinds, live, walk) {
-  /* global colourChecks, kindFill, mix */
+  /* global colourChecks, kindFill, mix, onAccent */
   const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const ruleNames = { D1: 'Words and lines can be read', D2: 'Kinds of box can be told apart' };
   // Movement is shown, not described: a dot walks the main path of each diagram, round and round, as it would
@@ -117,6 +117,8 @@ export function setupRuntime(state, kinds, live, walk) {
         el.style.setProperty(`--mv-kf-${k}`, kindFill(p, k));
       }
       // What is made from the palette is made again as it changes.
+      // @ts-expect-error onAccent comes from the sums written into the page before this
+      el.style.setProperty('--mv-on-accent', onAccent(p));
       // @ts-expect-error mix comes from the sums written into the page before this
       el.style.setProperty('--mv-dot', mix(p.text, p.bg, 0.12));
       // @ts-expect-error mix comes from the sums written into the page before this
@@ -297,7 +299,7 @@ code{font-family:"Atkinson Hyperlegible Mono",ui-monospace,SFMono-Regular,Menlo,
 .c-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .c-steps span{margin-right:auto;color:var(--mv-text);font-weight:600}
 .c-steps b{font-weight:600;padding:3px 8px;border:1px solid var(--mv-stroke);border-radius:6px;background:var(--mv-node);color:var(--mv-text)}
-.c-steps b.on{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-bg)}
+.c-steps b.on{background:var(--mv-accent);border-color:var(--mv-accent);color:var(--mv-on-accent)}
 .c-legend{display:flex;flex-wrap:wrap;gap:4px 12px}
 .c-legend span{display:inline-flex;align-items:center;gap:6px}
 .c-legend i{width:14px;height:10px;border:2px solid;border-radius:3px}
