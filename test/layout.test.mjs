@@ -307,6 +307,14 @@ describe('layout: two boxes that each lead to the same two', () => {
     assert.deepEqual(score(model, layout(model), builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
   });
 
+  // A side's places put in another order to keep them apart are no cheaper, only clearer: placing the lines again,
+  // to try moving one for the next crowded side, sorted them back. Two of them in one diagram were refused: the
+  // first was put right turn after turn, and the second never was.
+  it('keeps a side\'s places in the order that holds them apart, so two crowded sides in one diagram are both put right', () => {
+    const model = parse('flowchart LR\nA & B & C --> D & E\nD & E --> H & I & J\nH & I & J --> K & L');
+    assert.deepEqual(score(model, layout(model), builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
+  });
+
   // Lines that run down one gap each have a column of their own, a crossing's clearance from the next, and the
   // gap is made as wide as they need: none comes nearer a box than a track does.
   it('gives each line down a gap between two boxes a column of its own, clear of both boxes', () => {
