@@ -387,7 +387,7 @@ under "where Mermaid still reads better". Victor asked for it after the newer sh
   cases above), so no picture changed. Lines that tie keep the order they came in: before their ports are
   known every port is 0, and reversing ties there made four to three refused.
 
-**0.6.8** (not released yet), the pull request from the branch `refused-two`: the two diagrams 0.6.7 found
+**0.6.8** (7 December 2026), pull request 31 from the branch `refused-two`: the two diagrams 0.6.7 found
 still refused. Victor asked for them next.
 - Four to three top to bottom: a box's places shared with the box under it (`regroup`) were 10px apart, so a line
   leaving the upper box and one entering the lower crossed 10px from the turn of one. `setOffsets` now puts a
@@ -401,6 +401,19 @@ still refused. Victor asked for them next.
   each side, both ways: three were refused and are drawn (three to two left to right, four to three top to
   bottom, with and without a start box), three to three top to bottom went from ten crossings to nine, and the
   rest are as they were. Four to two left to right is still refused.
+
+**0.6.9** (not released yet), the pull request from the branch `crowded-orders`: Copilot's review of 0.6.8,
+left open when it was merged. Victor asked for it to be fixed before deploying.
+- The last resort for a crowded side (0.6.8) kept the first order of one side's places that took a pair apart,
+  and went round again. The next turn placed the lines again to try moving one (`again()`), which sorts every
+  side afresh and keeps only what is cheaper, so the order was lost, and the same side was put right again
+  until the turns ran out. Two three-to-two stages in a row, left to right, were refused for the second.
+- Now every crowded side is tried in the one pass.
+- Holding a kept order across rebuilds was tried too, as Copilot suggested, and taken out from review: no
+  diagram found needs it. Three to five stages of three to two and back, left to right, draw the same with and
+  without it, one of them using a held order sixteen times to no effect. It would matter where one side is put
+  right by its order and a later turn moves a line for another; when a diagram shows that, it is the test for it.
+- No corpus picture changed, and no example.
 
 ## Waiting on Victor
 

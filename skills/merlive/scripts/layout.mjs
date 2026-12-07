@@ -1213,22 +1213,25 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
         }
       }
       // Last, the places on a side, moving no line: where a side's places are shared with the box beside it,
-      // the line with an arrowhead may take the one further from the middle and the bare end the nearer.
+      // the line with an arrowhead may take the one further from the middle and the bare end the nearer. Every
+      // crowded side is tried in the one pass: placing the lines again, to try moving one on the next turn, sorts
+      // every side afresh and keeps only what is cheaper, so an order kept on an earlier turn would be lost.
       if (!moved) {
         again();
-        const settled = crowding();
         for (const [key, list] of groups) {
-          if (moved || list.length < 2 || list.length > few || !list.some((en) => settled.lines.includes(en.r))) continue;
+          const crowded = crowding();
+          if (list.length < 2 || list.length > few || !list.some((en) => crowded.lines.includes(en.r))) continue;
           const was = cost(), alongNow = shared();
+          let kept = false;
           for (const o of orders(list)) {
             groups.set(key, o);
             build();
-            if (crowding().pairs < settled.pairs && cost() <= was && shared() <= alongNow) {
-              moved = true;
+            if (crowding().pairs < crowded.pairs && cost() <= was && shared() <= alongNow) {
+              [kept, moved] = [true, true];
               break;
             }
           }
-          if (!moved) {
+          if (!kept) {
             groups.set(key, list);
             build();
           }

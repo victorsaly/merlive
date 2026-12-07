@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.6.8 (unreleased)
+## 0.6.9 (unreleased)
+
+- **Two crowded sides in one diagram are both put right.** From review of 0.6.8: a side's places put in another
+  order to keep them apart (P9) are no cheaper, only clearer, so placing the lines again sorted them back. With
+  two such sides, the first was put right turn after turn and the second never was: two three-to-two stages in a
+  row, left to right, were refused. Every crowded side is now tried in the one pass.
+
+## 0.6.8 (2026-12-07)
 
 - **Three to two left to right, and four to three top to bottom, are drawn.** Both were refused.
 - Where a box's places on a side are shared with the box under it, a line leaving the one and a line entering
