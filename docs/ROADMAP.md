@@ -46,17 +46,17 @@ hand, and the colours are yours, read from your site, but checked, for contrast 
 `corpus/` holds one sample of everything Mermaid documents, and [COVERAGE.md](COVERAGE.md) says what Merlive
 draws of each, written again whenever the code changes. Its first run found seven things. Six are done: front
 matter, `&` between boxes, everything written with `@{ … }`, what is at the ends of a link, the older shapes,
-and words (entity codes, Markdown strings, icons). What is left of flowcharts:
-
-1. **Bottom-to-top and right-to-left** are drawn the other way round, and said.
-2. **A group's own direction** is read past: it runs the way the rest does.
-3. (Done in 0.6.6.) Every one of the 53 newer shapes has a drawing: a bolt, an hourglass and a person are a box
-   that carries a drawing of the thing, since the thing alone has no room for words.
+and words (entity codes, Markdown strings, icons). The seventh was three things, all done since: bottom-to-top
+and right-to-left are drawn as written; a group's own direction is kept in a flowchart and a state diagram (an
+entity diagram's is still read past); and every one of the 53 newer shapes has a drawing (0.6.6): a bolt, an
+hourglass and a person are a box that carries a drawing of the thing, since the thing alone has no room for
+words.
 
 Reading `&` brought out a fourth thing, now done: two boxes that each lead to the same two (`A & B --> C & D`)
 were refused. The lines that swap sides no longer lie on each other, and P4 allows the one crossing such a
-diagram cannot be drawn without. Three boxes that each lead to the same three are still refused: that forces
-nine crossings, and placement does not yet find the order that has only those.
+diagram cannot be drawn without. Three boxes that each lead to the same three are drawn too: top to bottom as
+three over three (0.5.11), left to right as three beside three (0.6.7), with lines into the long sides of the
+boxes.
 
 One thing no check caught was seen in the pictures: a line coming into a group from above ran through the
 group's name. It is a rule now, P8, with a check.

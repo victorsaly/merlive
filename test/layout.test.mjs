@@ -262,6 +262,54 @@ describe('layout: two boxes that each lead to the same two', () => {
     assert.deepEqual(lanes(['A', 'B', 'C']), lanes(['D', 'E', 'F']));
   });
 
+  // Left to right a box's end is 44px: it holds three lines, and not the places their crossings need clear of
+  // each other's turns. So a line comes in by the long side of its box, down the gap beside it, and the rows
+  // stay one beside the other.
+  it('draws three to three left to right in three lanes, one row beside the other', () => {
+    const lay = layout(parse('flowchart LR\nA & B & C --> D & E & F'));
+    const lanes = (/** @type {string[]} */ ids) => ids.map((id) => lay.nodes[id].y).sort((a, b) => a - b);
+    assert.deepEqual(lanes(['A', 'B', 'C']), lanes(['D', 'E', 'F']));
+  });
+
+  // Two lines into one end of a box from the same way each cross the other if only one of them goes to the long
+  // side, so no one move is free where both together are. With names that wrap, the boxes are taller and the
+  // search ends where only that sorts it out: it was drawn, and must still be.
+  it('takes two lines off a crowded end together, so three to three with longer names is still drawn', () => {
+    const model = parse('flowchart LR\nA[Read the order] & B[Check the stock] & C[Ask the buyer] --> D[Pack it] & E[Send it back] & F[Hold it]'), lay = layout(model);
+    assert.deepEqual(score(model, lay, builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
+    const lanes = (/** @type {string[]} */ ids) => ids.map((id) => lay.nodes[id].y).sort((a, b) => a - b);
+    assert.deepEqual(lanes(['A', 'B', 'C']), lanes(['D', 'E', 'F']));
+  });
+
+  // Two to three was refused for two lines 6.8px apart on one end; four to three for four on one.
+  it('draws two to three and four to three left to right, which were refused', () => {
+    for (const src of ['flowchart LR\nA & B --> D & E & F', 'flowchart LR\nA & B & C & G --> D & E & F']) {
+      const model = parse(src);
+      assert.deepEqual(score(model, layout(model), builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), [], src);
+    }
+  });
+
+  // Lines that run down one gap each have a column of their own, a crossing's clearance from the next, and the
+  // gap is made as wide as they need: none comes nearer a box than a track does.
+  it('gives each line down a gap between two boxes a column of its own, clear of both boxes', () => {
+    const lay = layout(parse('flowchart LR\nA & B & C --> D & E & F'));
+    const boxes = ['D', 'E', 'F'].map((id) => lay.nodes[id]);
+    /** @type {number[]} */
+    const runs = [];
+    for (const e of Object.values(lay.edges)) {
+      e.points.slice(1).forEach((p, i) => {
+        const q = e.points[i];
+        // A run across the page that passes over or under one of the three boxes, between its ends.
+        if (p.y !== q.y || !boxes.some((b) => Math.max(p.x, q.x) > b.x - b.w / 2 && Math.abs(p.y - b.y) > b.h / 2)) return;
+        if (boxes.some((b) => Math.abs(p.y - b.y) <= b.h / 2)) return;
+        runs.push(p.y);
+        for (const b of boxes) assert.ok(Math.abs(p.y - b.y) - b.h / 2 >= measure.trackEdge - 0.01, `${e.id} runs ${Math.abs(p.y - b.y) - b.h / 2}px from ${b.id}`);
+      });
+    }
+    assert.ok(runs.length >= 4, `${runs.length} runs between the rows`);
+    runs.sort((a, b) => a - b).slice(1).forEach((y, i) => assert.ok(y - runs[i] >= measure.crossClear - 0.01 || y === runs[i], `runs ${y - runs[i]}px apart`));
+  });
+
   // Beside a turn, a crossing reads as one line turning into the other: each runs on straight either side of it.
   it('crosses the two lines clear of where either turns, top to bottom, left to right and further down a flow', () => {
     for (const src of [swap, swap.replace('TD', 'LR'), 'flowchart TD\nS --> A & B\nA & B --> C & D\nC & D --> E']) {

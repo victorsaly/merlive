@@ -173,11 +173,20 @@ is still too full, some of its lines go to another: a line that came along the f
 across in the room before the box and in by its end, the nearest first, so none has to cross another. A line is
 only moved where that puts no line through a box, adds no crossing and lays no line on another.
 
+A line that turns in the room before its box has one more way: down the gap beside the box and in by its side.
+Left to right that is the long side of a box, whose end is 44 px and holds three lines at most, so three boxes
+that each lead to the same three stay three beside three. Two lines into one end from the same way each cross
+the other if only one of them goes, so the two are moved together. Lines down one gap each have a column of
+their own there, 16 px from the next (a line of the gap crosses another where that one turns in, and a crossing
+keeps that far from a turn), the one that turns in first nearest its box; the gap is made as wide as its columns
+need to stay 12 px from the boxes either side.
+
 A junction is a point and a fork or a join is a bar. Lines gather on them because that is what they say, so
 they are not held to this.
 
 - **Pass:** seven boxes linked into one: three of the lines come in by its side, three by its end beside the
-  main path's, each 13 px from the next.
+  main path's, each 13 px from the next. Three to three left to right: one line into the end of each box and
+  two into its long sides.
 - **Fail:** twenty boxes linked into one, four lines 9 px apart on one side.
 - **What to do when it fails:** link some of the boxes to a box of their own first, and that box to the one
   they all went to; or put them in a group and link the group's last box.
