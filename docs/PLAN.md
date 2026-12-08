@@ -402,7 +402,7 @@ still refused. Victor asked for them next.
   bottom, with and without a start box), three to three top to bottom went from ten crossings to nine, and the
   rest are as they were. Four to two left to right is still refused.
 
-**0.6.9** (not released yet), the pull request from the branch `crowded-orders`: Copilot's review of 0.6.8,
+**0.6.9** (8 December 2026), pull request 32 from the branch `crowded-orders`: Copilot's review of 0.6.8,
 left open when it was merged. Victor asked for it to be fixed before deploying.
 - The last resort for a crowded side (0.6.8) kept the first order of one side's places that took a pair apart,
   and went round again. The next turn placed the lines again to try moving one (`again()`), which sorts every
@@ -413,6 +413,25 @@ left open when it was merged. Victor asked for it to be fixed before deploying.
   diagram found needs it. Three to five stages of three to two and back, left to right, draw the same with and
   without it, one of them using a held order sixteen times to no effect. It would matter where one side is put
   right by its order and a later turn moves a line for another; when a diagram shows that, it is the test for it.
+- No corpus picture changed, and no example.
+
+**0.6.10** (not released yet), the pull request from the branch `four-to-two`: the last diagram on the list where
+Mermaid read better. Victor asked for it next.
+- Four to two left to right was refused for two things at once. Moving boxes one lane at a time moved C out one
+  lane past the rest; the lane it left empty gave the lines room, so that cost less, and closing the lane after
+  took the room away: nine crossings where six are forced. And F's side had three lines 4.5px apart, which only
+  the fine placing finds, after the boxes are placed.
+- Now, when a side is still crowded once the lines are placed finely, and four lines or fewer are crowded
+  (`weights.crowdedMost`), each box at an end of a crowded line is tried in every lane, the empty lanes closed
+  up and the lines placed finely, and the cheapest lane that holds them apart with no more crossings is kept.
+  Four to two puts D on the other side of the main path, six crossings.
+- Costing every lane move closed up was tried first, and gives four to two too. It also moved three to three
+  left to right off three beside three (0.6.7) to four shifted lanes, which the cheap placing costs less: three
+  beside three was found the same way, with a lane left empty and then closed. So the moves are as they were,
+  and only the last resort is costed closed up. Costing them so for good would need the cheap placing to agree
+  with the fine one about three to three.
+- Limited to four crowded lines because each try is a fine placing: twenty lines into one (refused, by design)
+  took minutes when every box was tried.
 - No corpus picture changed, and no example.
 
 ## Waiting on Victor
@@ -460,7 +479,7 @@ left open when it was merged. Victor asked for it to be fixed before deploying.
 1. **Where Mermaid still reads better**, from the comparison page:
    - (done in 0.6.7: three to three left to right is three beside three;)
    - (done in 0.6.8: three to two left to right and four to three top to bottom are drawn;)
-   - four to two left to right is still refused (P4 and P9), as it was before 0.6.8;
+   - (done in 0.6.10: four to two left to right is drawn;)
    - (done in 0.6.4: lines crowded on one side of a box are held apart by P9;)
    - (done in 0.6.6: all 53 newer `@{ shape }` names have a drawing.)
 2. **The other kinds**, picked by what Victor's own repositories use, not by Mermaid's list. Twenty are left

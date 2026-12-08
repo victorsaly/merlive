@@ -185,7 +185,10 @@ A box and the box under it share the places on the half of a side between them (
 and a line entering the other, side by side there, are 16 px apart where the side has room, since if they cross
 they cross that far from the turn of one (P4). When a side is still too full and no line can be moved, its shared
 places are tried in another order: the line with an arrowhead may take the place further from the middle, and a
-bare end, which this rule does not hold, the nearer.
+bare end, which this rule does not hold, the nearer. When that is not enough either, and four lines or fewer are
+crowded, a box at an end of one of them moves to the lane that holds them apart with no more crossings, each lane
+tried with the lanes left empty closed up, as it will be drawn: four to two left to right puts its last box on the
+other side of the main path, and the four lines into each box have room on two of its sides.
 
 A junction is a point and a fork or a join is a bar. Lines gather on them because that is what they say, so
 they are not held to this.
@@ -193,6 +196,7 @@ they are not held to this.
 - **Pass:** seven boxes linked into one: three of the lines come in by its side, three by its end beside the
   main path's, each 13 px from the next. Three to three left to right: one line into the end of each box and
   two into its long sides.
+  Four to two left to right: three boxes on one side of the main path and one on the other.
 - **Fail:** twenty boxes linked into one, four lines 9 px apart on one side.
 - **What to do when it fails:** link some of the boxes to a box of their own first, and that box to the one
   they all went to; or put them in a group and link the group's last box.

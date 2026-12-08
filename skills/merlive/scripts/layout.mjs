@@ -1239,7 +1239,8 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       }
       if (!moved) break;
     }
-    return { nodes, all, routes, cost: cost(), short: short(), tight: new Map(tight) };
+    const crowded = crowding();
+    return { nodes, all, routes, cost: cost(), crowded: crowded.pairs, crowdedLines: crowded.lines.map((r) => r.e), short: short(), tight: new Map(tight) };
   };
 
   // A room whose lines cross, with more tracks than it holds 16px apart, is made wider for them, and everything
@@ -1262,7 +1263,9 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
   // little, so a box only leaves its place for a reason.
   // A lane more than the fullest row needs costs more than a crossing: rows whose boxes stand apart, or shifted
   // one against the next, read as no grid at all, where one more crossing within what is allowed does not.
-  const weights = { far: 1, otherSide: 3, tries: 3, lane: 12 };
+  // A side still crowded once the lines are placed finely is put right by moving a box only for a few lines: each
+  // box is tried in every lane, placed finely, which for twenty lines into one is minutes, not a second.
+  const weights = { far: 1, otherSide: 3, tries: 3, lane: 12, crowdedMost: 4 };
   const weigh = (/** @type {string} */ id, /** @type {number} */ l) => Math.abs(l) * weights.far + (Math.sign(l) === sideOf.get(id) ? 0 : weights.otherSide);
   /** What the lanes cost past as many as the fullest row has boxes. */
   const pastFullest = () => {
@@ -1270,6 +1273,19 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
     const rows = new Map();
     for (const id of lane.keys()) rows.set(rank.get(id) ?? 0, (rows.get(rank.get(id) ?? 0) ?? 0) + 1);
     return (new Set(lane.values()).size - Math.max(...rows.values())) * weights.lane;
+  };
+  /** What every box's lane costs: far from the spine, or on the other side from where its kind goes. */
+  const weighAll = () => rest.reduce((sum, id) => sum + weigh(id, lane.get(id) ?? 0), 0);
+  // A lane left empty by the moves is closed up, each side of the spine in turn.
+  const closeUp = () => {
+    for (const side of [1, -1]) {
+      const usedLanes = [...new Set([...lane.values()].filter((l) => Math.sign(l) === side).map(Math.abs))].sort((a, b) => a - b);
+      for (const [id, l] of lane) if (Math.sign(l) === side) lane.set(id, side * (usedLanes.indexOf(Math.abs(l)) + 1));
+    }
+  };
+  const holdLanes = () => {
+    taken.clear();
+    for (const [id, at] of lane) taken.add(`${rank.get(id)}:${at}`);
   };
   let quick = settle(true).cost;
   // Placed as they first fall, most diagrams cost nothing and are left alone.
@@ -1294,12 +1310,35 @@ function placedOnce(model, dir, reversed, fits = new Map(), beside = new Map()) 
       }
     }
   }
-  // A lane left empty by the moves is closed up, each side of the spine in turn.
-  for (const side of [1, -1]) {
-    const usedLanes = [...new Set([...lane.values()].filter((l) => Math.sign(l) === side).map(Math.abs))].sort((a, b) => a - b);
-    for (const [id, l] of lane) if (Math.sign(l) === side) lane.set(id, side * (usedLanes.indexOf(Math.abs(l)) + 1));
+  closeUp();
+  holdLanes();
+  // Placed finely, a side may still have lines closer than an arrowhead, which only the fine placing finds: a box
+  // then moves to the lane that holds them apart with no more crossings, the cheapest such lane first.
+  let final = settle(true, true);
+  for (let pass = 0; final.crowded && final.crowdedLines.length <= weights.crowdedMost && pass < weights.tries && worthTrying; pass++) {
+    const base = new Map(lane);
+    // Only a box at an end of a crowded line: moving it is what changes which sides those lines meet.
+    const ends = new Set(final.crowdedLines.flatMap((e) => [e.from, e.to]));
+    /** @type {{lanes:Map<string,number>, price:number}|undefined} */
+    let best;
+    for (const id of rest.filter((x) => !rowOf.has(x) && ends.has(x))) {
+      const r = rank.get(id);
+      const furthest = Math.max(1, ...[...base.values()].map(Math.abs)) + 1;
+      for (let l = -furthest; l <= furthest; l++) {
+        if (l === 0 || l === base.get(id) || taken.has(`${r}:${l}`)) continue;
+        lane.set(id, l);
+        closeUp();
+        const tried = settle(true, true), price = tried.cost + pastFullest() + weighAll();
+        if (tried.crowded < final.crowded && tried.cost <= final.cost && (!best || price < best.price)) best = { lanes: new Map(lane), price };
+        for (const [other, at] of base) lane.set(other, at);
+      }
+    }
+    if (!best) break;
+    for (const [other, at] of best.lanes) lane.set(other, at);
+    holdLanes();
+    final = settle(true, true);
   }
-  const { nodes, all, routes } = settle(true, true);
+  const { nodes, all, routes } = final;
 
   // 7. Turn it to the side it was asked for, then on its side for a left-to-right flow.
   // A line round the far side may have gone past the edge; everything moves over to give it its margin.

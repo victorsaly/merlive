@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.6.9 (unreleased)
+## 0.6.10 (unreleased)
+
+- **Four to two left to right is drawn.** `A & B & C & D --> E & F` was refused: three crossings past the six it
+  forces, and three lines 4.5px apart into one box. Moving a box one lane at a time had found that a lane left
+  empty gave the lines room, and the empty lane was then closed, taking the room away; and a side crowded only
+  once the lines are placed finely was left so.
+- When a side is still crowded once the lines are placed finely, and four lines or fewer are crowded, a box at an
+  end of one of them now moves to the lane that holds them apart with no more crossings. Each lane is tried with
+  the empty lanes closed up and the lines placed finely, as the diagram will be drawn. Four to two puts its last
+  box on the other side of the main path.
+- No corpus picture changed, and no example.
+
+## 0.6.9 (2026-12-08)
 
 - **Two crowded sides in one diagram are both put right.** From review of 0.6.8: a side's places put in another
   order to keep them apart (P9) are no cheaper, only clearer, so placing the lines again sorted them back. With

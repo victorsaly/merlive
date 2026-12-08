@@ -315,6 +315,19 @@ describe('layout: two boxes that each lead to the same two', () => {
     assert.deepEqual(score(model, layout(model), builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
   });
 
+  // A box moved out past an empty lane was costed with the room that lane gave, then the lane was closed and the
+  // room was gone, and a side crowded only once the lines were placed finely was left so. Four to two left to
+  // right was refused: three crossings beyond the six it needs, and three lines 4.5px apart into one box. A box at
+  // an end of a crowded line now moves again, each lane tried closed up and placed finely, as it will be drawn.
+  it('moves a box again for a side still crowded once placed finely, so four to two left to right is drawn', () => {
+    const model = parse('flowchart LR\nA & B & C & D --> E & F'), lay = layout(model);
+    assert.deepEqual(score(model, lay, builtIn).checks.filter((c) => !c.ok).map((c) => `${c.id} ${c.detail}`), []);
+    const edges = Object.values(lay.edges);
+    let crossings = 0;
+    edges.forEach((a, i) => edges.slice(i + 1).forEach((b) => (crossings += crossingsOf(a.points, b.points).length)));
+    assert.equal(crossings, 6, 'the six crossings four to two cannot be drawn without, and no more');
+  });
+
   // Lines that run down one gap each have a column of their own, a crossing's clearance from the next, and the
   // gap is made as wide as they need: none comes nearer a box than a track does.
   it('gives each line down a gap between two boxes a column of its own, clear of both boxes', () => {
